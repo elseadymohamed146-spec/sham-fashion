@@ -18,21 +18,14 @@
   <div class="login-card">
     <img src="/images/logo-navy.png" alt="شام فاشون" height="56">
     <h1>لوحة التحكم</h1>
-    <p class="muted">ادخل مفتاح GitHub الخاص بيك. المفتاح بيتحفظ على الجهاز ده بس، ومش بيتبعت لأي حد غير GitHub.</p>
-    <label for="tokenInput">مفتاح GitHub (Fine-grained token)</label>
-    <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_...">
-    <button class="btn btn-dark btn-block" id="loginBtn">دخول</button>
+    <form id="loginForm" autocomplete="on">
+      <label for="emailInput">الإيميل</label>
+      <input id="emailInput" type="email" autocomplete="username" required dir="ltr">
+      <label for="passInput">الباسورد</label>
+      <input id="passInput" type="password" autocomplete="current-password" required dir="ltr">
+      <button class="btn btn-dark btn-block" id="loginBtn" type="submit">دخول</button>
+    </form>
     <p class="err" id="loginErr" hidden></p>
-    <details class="help">
-      <summary>إزاي أعمل المفتاح؟</summary>
-      <ol>
-        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
-        <li>Token name: اكتب <b>sham-admin</b>، وExpiration: اختار المدة اللي تناسبك.</li>
-        <li>Repository access: اختار <b>Only select repositories</b> وبعدين <b>sham-fashion</b>.</li>
-        <li>Permissions ← Repository permissions ← <b>Contents</b>: اختار <b>Read and write</b>.</li>
-        <li>دوس <b>Generate token</b>، وانسخ المفتاح وحطه هنا.</li>
-      </ol>
-    </details>
   </div>
 </section>
 

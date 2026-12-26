@@ -1,20 +1,18 @@
 (function () {
   "use strict";
   const OWNER = "elseadymohamed146-spec", REPO = "sham-fashion", BRANCH = "main";
-  const API = "https://api.github.com/repos/" + OWNER + "/" + REPO;
-  const $ = (s, r = document) => r.querySelector(s);
+    const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clone = (o) => JSON.parse(JSON.stringify(o));
 
-  let token = "";
-  try { token = localStorage.getItem("sham_admin_token") || ""; } catch (e) {}
+  try { localStorage.removeItem("sham_admin_token"); } catch (e) {}
 
   /* ---------- GitHub ---------- */
   async function gh(path, opts = {}) {
-    const res = await fetch(path.startsWith("http") ? path : API + path, {
-      ...opts,
-      headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opts.body ? { "Content-Type": "application/json" } : {}) }
+    const res = await fetch("/api/gh?p=" + encodeURIComponent(path), {
+      ...opts, credentials: "same-origin",
+      headers: opts.body ? { "Content-Type": "application/json" } : {}
     });
     if (!res.ok) {
       let msg = res.status + ""; try { msg = (await res.json()).message || msg; } catch (e) {}
@@ -60,8 +58,10 @@
 
   /* ---------- login ---------- */
   async function start() {
-    if (!token) return showLogin();
     try {
+      const s = await fetch("/api/login", { credentials: "same-origin" });
+      if (s.status === 503) return showLogin("لسه الإيميل والباسورد ماتظبطوش في إعدادات Vercel.");
+      if (s.status !== 200) return showLogin();
       const repo = await gh("");
       if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("noperm"), { status: 403 });
       const [pt, st] = await Promise.all([readFile("products.js"), readFile("config.js")]);
@@ -70,23 +70,28 @@
       $("#repoLink").href = "https://github.com/" + OWNER + "/" + REPO;
       render();
     } catch (e) {
-      showLogin(e.status === 401 ? "المفتاح غلط أو انتهت صلاحيته." : e.status === 403 || e.status === 404 ? "المفتاح ده مالوش صلاحية تعديل على مستودع sham-fashion. راجع خطوة Contents: Read and write." : "حصلت مشكلة في الاتصال: " + e.message);
+      showLogin(e.status === 401 ? "انتهت الجلسة، ادخل تاني." : e.status === 403 || e.status === 404 ? "المفتاح ده مالوش صلاحية تعديل على مستودع sham-fashion. راجع خطوة Contents: Read and write." : "حصلت مشكلة في الاتصال: " + e.message);
     }
   }
   function showLogin(msg) {
     $("#app").hidden = true; $("#login").hidden = false;
     $("#loginErr").hidden = !msg; $("#loginErr").textContent = msg || "";
   }
-  $("#loginBtn").onclick = () => {
-    token = $("#tokenInput").value.trim(); if (!token) return;
-    try { localStorage.setItem("sham_admin_token", token); } catch (e) {}
-    $("#loginBtn").disabled = true; start().finally(() => ($("#loginBtn").disabled = false));
+  $("#loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $("#emailInput").value.trim(), password = $("#passInput").value;
+    if (!email || !password) return;
+    $("#loginBtn").disabled = true; $("#loginErr").hidden = true;
+    try {
+      const r = await fetch("/api/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
+      if (r.status === 200) { $("#passInput").value = ""; await start(); }
+      else showLogin(r.status === 401 ? "الإيميل أو الباسورد غلط." : r.status === 503 ? "لسه الإيميل والباسورد ماتظبطوش في إعدادات Vercel." : "حصلت مشكلة، جرب تاني.");
+    } catch (err) { showLogin("مفيش اتصال، جرب تاني."); }
+    finally { $("#loginBtn").disabled = false; }
   };
-  $("#tokenInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loginBtn").click(); });
   $("#logoutBtn").onclick = () => {
     if (dirty() && !confirm("فيه تغييرات ماتحفظتش. تخرج برضه؟")) return;
-    try { localStorage.removeItem("sham_admin_token"); } catch (e) {}
-    token = ""; $("#tokenInput").value = ""; showLogin();
+    fetch("/api/login", { method: "DELETE", credentials: "same-origin" }).finally(() => { P0 = ""; showLogin(); });
   };
   addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
 
