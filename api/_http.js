@@ -1,0 +1,24 @@
+// غلاف محايد: كل API بيكتب handler(ctx) → {status, body, headers, cookie}.
+// ده بيخلي النقل لـ Cloudflare Workers أو أي منصة تانية تغيير غلاف بس، مش إعادة كتابة.
+function ctxFromNode(req) {
+  let body = req.body || {};
+  if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+  return {
+    method: req.method, query: req.query || {}, body, headers: req.headers || {},
+    ip: String(req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "").split(",")[0].trim(),
+    cookie: (name) => { const m = (req.headers.cookie || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)")); return m ? decodeURIComponent(m[1]) : ""; }
+  };
+}
+const vercel = (handler) => async (req, res) => {
+  let out;
+  try { out = await handler(ctxFromNode(req)); }
+  catch (e) { console.error(e); out = { status: 500, body: { error: "server_error" } }; }
+  res.setHeader("Cache-Control", (out.headers && out.headers["Cache-Control"]) || "no-store");
+  for (const [k, v] of Object.entries(out.headers || {})) if (k !== "Cache-Control") res.setHeader(k, v);
+  if (out.cookie) res.setHeader("Set-Cookie", out.cookie);
+  res.status(out.status || 200).json(out.body ?? {});
+};
+const ok = (body, headers) => ({ status: 200, body: body || { ok: true }, headers });
+const err = (status, error, extra) => ({ status, body: { error, ...(extra || {}) } });
+const clean = (s, n) => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n);
+module.exports = { vercel, ok, err, clean };

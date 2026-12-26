@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>لوحة تحكم شام فاشون</title>
+<title>SHAM STUDIO — إدارة شام فاشون</title>
 <link rel="icon" href="/images/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -35,17 +35,19 @@
     <div class="brand">
       <button class="icon-btn burger" id="burger" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <img src="/images/logo-mark.png" alt="" class="brand-mark">
-      <div><b>SHAM ADMIN</b> <span class="role" id="roleBadge"></span><small id="meEmail"></small></div>
+      <div><b>SHAM STUDIO</b> <span class="role" id="roleBadge"></span><small id="meEmail"></small></div>
     </div>
     <div class="top-acts">
       <a class="top-btn gold" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة المتجر</a>
+      <div class="gsearch"><input id="gSearch" placeholder="بحث: رقم طلب، موبايل، موديل…"><div id="gResults" class="gres" hidden></div></div>
+      <button class="top-btn" id="bellBtn" title="الإشعارات"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="cnt" id="bellCnt" hidden></span></button>
       <button class="top-btn" id="refreshBtn" title="تحديث"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
       <button class="top-btn" id="logoutBtn"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>خروج</button>
     </div>
   </header>
   <div class="body">
     <aside class="side" id="side">
-      <p class="side-title">أقسام لوحة التحكم</p>
+      <button class="icon-btn collapse" id="collapseBtn" title="تصغير القائمة"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
       <nav id="tabs"></nav>
       <div class="side-foot"><a id="repoLink" target="_blank" rel="noopener">الكود على GitHub ↗</a></div>
     </aside>
@@ -65,43 +67,58 @@
 
 <!-- محرر الموديل -->
 <div class="modal-wrap" id="editor" hidden>
-  <div class="modal">
+  <div class="modal" style="width:min(860px,100%)">
     <div class="modal-head"><h2 id="edTitle">موديل</h2><button class="x" data-close>✕</button></div>
     <div class="modal-body">
       <div class="grid2">
         <div class="field"><label>اسم الموديل *</label><input id="fName"></div>
         <div class="field"><label>الكود</label><input id="fCode" placeholder="مثلاً 72"></div>
         <div class="field"><label>القسم *</label><select id="fType"></select></div>
+        <div class="field"><label>رقم المنتج (ID ثابت)</label><input id="fId" dir="ltr" placeholder="بيتعمل لوحده"></div>
         <div class="field"><label>السعر (ج.م)</label><input id="fPrice" type="number" min="0" inputmode="numeric" placeholder="فاضي = السعر على الواتساب"></div>
+        <div class="field"><label>السعر قبل الخصم (اختياري، خصم حقيقي بس)</label><input id="fCompare" type="number" min="0"></div>
       </div>
       <div class="field"><label>الألوان</label><input id="fColors" placeholder="افصل بين الألوان بشرطة: أحمر - بيج - أسود"></div>
       <div class="field"><label>وصف قصير</label><input id="fNote" placeholder="مثلاً: قطن بنقشة الخط العربي وصدر مطرز"></div>
+      <details class="card" style="padding:10px 14px"><summary><b>تفاصيل المنتج</b> <span class="muted">(الخامة، التطريز، المناسبة… سيب الفاضي فاضي)</span></summary>
+        <div class="grid2">
+          <div class="field"><label>الخامة</label><input data-attr="material"></div>
+          <div class="field"><label>نوع التطريز</label><input data-attr="embroidery" placeholder="فلسطيني / سيناوي / ..."></div>
+          <div class="field"><label>المناسبة</label><input data-attr="occasion" placeholder="رمضان، العيد، يومي..."></div>
+          <div class="field"><label>طول القطعة</label><input data-attr="length"></div>
+          <div class="field"><label>البطانة والحزام والإكسسوارات</label><input data-attr="extras"></div>
+          <div class="field"><label>الغسيل والعناية</label><input data-attr="care"></div>
+        </div>
+        <div class="field"><label>فيديو المنتج (مسار)</label><input id="fVideo" dir="ltr" placeholder="videos/v2.mp4"></div>
+      </details>
       <div class="checks">
         <label><input type="checkbox" id="fNew"> علامة "جديد"</label>
         <label><input type="checkbox" id="fSold"> نفدت الكمية</label>
+        <label><input type="checkbox" id="fFree"> فري سايز</label>
         <label><input type="checkbox" id="fHidden"> مخفي من الموقع</label>
+        <label><input type="checkbox" id="fArch"> مؤرشف</label>
       </div>
-      <div class="checks">
+      <div class="checks" id="homeChecks">
         <span class="muted">يظهر في الرئيسية:</span>
         <label><input type="checkbox" id="fRack"> على الشماعة</label>
         <label><input type="checkbox" id="fNewArr"> القطع الجديدة</label>
         <label><input type="checkbox" id="fSeason"> اختيارات الموسم</label>
       </div>
       <div class="field">
-        <label>الصور <span class="muted">(أول صورة هي الأساسية — اسحب الصور أو دوس على الزرار)</span></label>
+        <label>الصور <span class="muted">(أول صورة هي الأساسية — بتتحول WebP لوحدها: نسخة للصفحة ونسخة صغيرة للكتالوج)</span></label>
         <div class="imgs" id="fImgs"></div>
         <label class="drop" id="drop"><input type="file" id="fFiles" accept="image/*" multiple hidden>+ إضافة صور</label>
       </div>
       <p class="err" id="edErr" hidden></p>
     </div>
     <div class="modal-foot">
-      <button class="btn btn-danger" id="edDelete">حذف الموديل</button>
-      <div><button class="btn btn-light" data-close>إلغاء</button><button class="btn btn-dark" id="edOk">تمام</button></div>
+      <div><button class="btn btn-danger" id="edDelete">أرشفة</button> <button class="btn btn-light" id="edDup">نسخ المنتج</button></div>
+      <div><button class="btn btn-light" data-close>إلغاء</button><button class="btn btn-dark" id="edOk">حفظ</button></div>
     </div>
   </div>
 </div>
 
 <div class="toast" id="toast" hidden></div>
-<script src="/admin/admin.js"></script>
+<script src="/admin/admin.js?v=2"></script>
 </body>
 </html>

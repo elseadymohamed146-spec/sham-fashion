@@ -1,0 +1,8 @@
+{
+  "name": "sham-fashion",
+  "private": true,
+  "description": "SHAM FASHION store + SHAM STUDIO admin",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.0"
+  }
+}

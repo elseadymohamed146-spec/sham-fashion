@@ -1,4 +1,4 @@
-(function () {
+function shamBoot() {
   "use strict";
   const S = window.STORE, P = (window.PRODUCTS || []).filter((p) => !p.hidden);
   const $ = (s, r = document) => r.querySelector(s);
@@ -25,7 +25,7 @@
   })();
   const GOVS0 = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"];
   const GOVS = (S.governorates || GOVS0.map((name) => ({ name, fee: "" }))).filter((g) => g.active !== false);
-  const govFee = (name) => { const g = GOVS.find((x) => x.name === name); return g && g.fee !== "" && g.fee != null ? Number(g.fee) : null; };
+  const govFee = (name, city) => { const g = GOVS.find((x) => x.name === name); if (!g) return null; const c = city && (g.cities || []).find((x) => x.name === city); if (c && c.fee !== "" && c.fee != null) return Number(c.fee); return g.fee !== "" && g.fee != null ? Number(g.fee) : null; };
   const ICON = {
     truck: '<svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
     cash: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>',
@@ -65,8 +65,12 @@
     return '<svg viewBox="0 0 170 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs>' + pat + "</defs>" + bg + body + emb + "</svg>";
   }
   // photo with graceful fallback to the illustration
+  const thumb = (s) => (/\.webp$/.test(s || "") && !/-t\.webp$/.test(s) ? s.replace(/\.webp$/, "-t.webp") : s);
+  const priceHtml = (p) => money(p.price) + (p.comparePrice > p.price && p.price != null ? ' <s class="was">' + money(p.comparePrice) + "</s>" : "");
+  const isOut = (p, color, size) => !!(p.stock && p.stock.some((s) => s.out && (!color || s.color === color) && (!size || s.size === size)) && !p.stock.some((s) => !s.out && (!color || s.color === color) && (!size || s.size === size)));
+  const sizesOf = (p) => (p.freeSize ? ["فري سايز"] : S.sizes);
   function media(p, cls, which) {
-    const src = which === 2 ? p.image2 : p.image;
+    const src = thumb(which === 2 ? p.image2 : p.image);
     if (!src) return '<div class="gph">' + garmentSVG(p, "full") + "</div>";
     return '<div class="gph">' + garmentSVG(p, "full") + '</div><img class="im ' + (cls || "") + '" src="/' + esc(src) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">';
   }
@@ -128,13 +132,13 @@
     return '<article class="card"><div class="card-top">' +
       '<a class="card-media" href="#/p/' + p.id + '" aria-label="' + esc(p.name) + '">' +
         (p.soldOut ? '<span class="tag sold">نفدت</span>' : hand ? '<span class="tag copper">تطريز يدوي</span>' : p.isNew ? '<span class="tag">جديد</span>' : "") +
-        media(p, "im1", 1) + (p.image2 ? '<img class="im im2" src="/' + esc(p.image2) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
+        media(p, "im1", 1) + (p.image2 ? '<img class="im im2" src="/' + esc(thumb(p.image2)) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
       "</a>" +
       '<div class="quick"><button class="btn" data-quick="' + p.id + '">اختاري المقاس</button></div></div>' +
       '<div class="card-body"><a href="#/p/' + p.id + '" class="card-name">' + esc(p.name) + "</a>" +
         '<span class="card-desc">' + esc(catLabel(p.type)) + (p.code ? " · كود " + esc(p.code) : "") + (p.note && !hand ? " · " + esc(p.note) : "") + "</span>" +
         swatches(p) +
-        '<span class="card-price' + (p.price == null ? ' ask-price' : '') + '">' + money(p.price) + "</span>" +
+        '<span class="card-price' + (p.price == null ? ' ask-price' : '') + '">' + priceHtml(p) + "</span>" +
       "</div></article>";
   }
   const SW = { "أحمر": "#9b1f2a", "بيج": "#d8c3a2", "زهري": "#d98ca5", "زيتي": "#6b6a3a", "فضي": "#bfc3c7", "فيروزي": "#2aa6a0", "أسود": "#16181d", "أبيض": "#f5f2ec" };
@@ -282,15 +286,17 @@
       '<div class="pdp"><div class="gallery"><div class="thumbs"><button class="on" data-src="1"><div class="gph">' + garmentSVG(p, "full") + '</div></button><button data-src="2" hidden></button></div>' +
         '<div class="main-img" id="mainImg"><div class="gph">' + garmentSVG(p, "full") + "</div></div></div>" +
       '<div class="pinfo"><span class="type">' + esc(catLabel(p.type)) + "</span><h1>" + esc(p.name) + '</h1><span class="code">' + (p.code ? "كود " + esc(p.code) : "") + "</span>" +
-        '<p class="price">' + money(p.price) + "</p>" + (p.note ? '<p class="note">' + esc(p.note) + "</p>" : "") +
+        '<p class="price">' + priceHtml(p) + "</p>" + (p.note ? '<p class="note">' + esc(p.note) + "</p>" : "") +
         (p.colors.length ? '<div class="field"><label>اللون</label><div class="opts" id="optColor">' + p.colors.map((c) => '<button type="button" class="opt" aria-pressed="false">' + esc(c) + "</button>").join("") + "</div></div>" : "") +
         (kids ? '<div class="field"><label for="age">سن البنت</label><input id="age" inputmode="numeric" placeholder="مثلاً 8 سنين"></div>'
-              : '<div class="field"><div class="lbl-row"><label>المقاس</label><button type="button" class="guide-link" id="sizeGuideBtn">📏 دليل المقاسات</button></div><div class="opts" id="optSize">' + S.sizes.map((s) => '<button type="button" class="opt" aria-pressed="false">' + esc(s) + "</button>").join("") + "</div></div>") +
+              : '<div class="field"><div class="lbl-row"><label>المقاس</label><button type="button" class="guide-link" id="sizeGuideBtn">📏 دليل المقاسات</button></div><div class="opts" id="optSize">' + sizesOf(p).map((s) => '<button type="button" class="opt" aria-pressed="false">' + esc(s) + "</button>").join("") + "</div></div>") +
         '<div class="buy-row"><div class="qty"><button data-q="1" aria-label="أكتر">+</button><span id="qty">1</span><button data-q="-1" aria-label="أقل">−</button></div><button class="btn btn-outline" id="addBtn">أضيفي للسلة</button></div>' +
         '<button class="btn btn-dark btn-block buy-now" id="buyNow">اطلبي دلوقتي</button>' +
         '<div class="mini-trust"><span>' + ICON.cash + 'الدفع عند الاستلام</span><span>' + ICON.truck + 'شحن لكل المحافظات</span><span>' + ICON.swap + 'استبدال 14 يوم</span></div>' +
         '<p class="err" id="pErr" hidden></p>' +
         '<a class="ask" target="_blank" rel="noopener" href="' + waUrl("أهلاً، عايزة أسأل عن موديل " + p.name + (p.code ? " كود " + p.code : "")) + '">' + ICON.chat + "اسألي عن الموديل ده على الواتساب</a>" +
+        (() => { const A = p.attrs || {}, L = { material: "الخامة", embroidery: "نوع التطريز", occasion: "المناسبة", length: "طول القطعة", extras: "البطانة والإكسسوارات" }; const rows = Object.keys(L).filter((k) => A[k]).map((k) => "<li><b>" + L[k] + ":</b> " + esc(A[k]) + "</li>").join("");
+          return rows || A.care ? '<div class="acc">' + (rows ? "<details open><summary>تفاصيل القطعة</summary><ul>" + rows + "</ul></details>" : "") + (A.care ? "<details><summary>الغسيل والعناية</summary><p class=\"faq-a\">" + esc(A.care) + "</p></details>" : "") + "</div>" : ""; })() +
         '<div class="acc"><details open><summary>الشحن</summary><ul>' + S.shipping.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></details>" +
         "<details><summary>الدفع</summary><ul>" + S.payment.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></details>" +
         "<details><summary>الاستبدال والاسترجاع</summary><ul>" + S.policy.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></details>" +
@@ -333,6 +339,11 @@
     const opts = (box, key) => { if (!box) return; const bs = $$(".opt", box); if (bs.length === 1) { bs[0].setAttribute("aria-pressed", "true"); sel[key] = bs[0].textContent; }
       box.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; bs.forEach((o) => o.setAttribute("aria-pressed", o === b)); sel[key] = b.textContent; $("#pErr").hidden = true; box.closest(".field").classList.remove("need"); }; };
     opts($("#optColor"), "color"); opts($("#optSize"), "size");
+    const paintStock = () => { // المقاسات اللي خلصت بتتقفل (من المخزون الفعلي بس)
+      $$("#optSize .opt").forEach((b) => { const o = isOut(p, sel.color, b.textContent); b.disabled = o; b.classList.toggle("out", o); if (o && sel.size === b.textContent) { sel.size = null; b.setAttribute("aria-pressed", "false"); } });
+      $$("#optColor .opt").forEach((b) => { const o = isOut(p, b.textContent, null); b.disabled = o; b.classList.toggle("out", o); });
+    };
+    if (p.stock) { paintStock(); view.addEventListener("click", (e) => { if (e.target.closest("#optColor .opt")) setTimeout(paintStock); }); }
     $(".qty", view).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; sel.qty = Math.max(1, Math.min(20, sel.qty + Number(b.dataset.q))); $("#qty").textContent = sel.qty; };
     const tryAdd = (go) => {
       if (p.soldOut) { window.open(waUrl("أهلاً، الموديل " + p.name + (p.code ? " كود " + p.code : "") + " هيرجع إمتى؟"), "_blank", "noopener"); return; }
@@ -457,7 +468,8 @@
   let coupon = null; // {code, discount, freeShipping}
   function drawTotals() {
     const sub = total(), co = !$("#checkoutView").hidden, gov = $("#cGov").value;
-    let ship = co && gov ? govFee(gov) : null;
+    let ship = co && gov ? govFee(gov, $("#cCity").value) : null;
+    if (ship != null && S.freeShippingOver && sub >= Number(S.freeShippingOver)) ship = 0;
     if (coupon && coupon.freeShipping) ship = 0;
     const disc = coupon ? coupon.discount : 0;
     $("#subRow").hidden = !co || !(disc || ship != null);
@@ -495,13 +507,18 @@
   $("#backToCart").onclick = () => showStep(false);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const sm = $("#sizeModal"); if (sm) sm.classList.remove("on"); if (!drawer.hidden) closeCart(); $("#mobileMenu").hidden = true; } });
 
-  $("#cGov").addEventListener("change", drawTotals);
+  $("#cGov").addEventListener("change", () => {
+    const g = GOVS.find((x) => x.name === $("#cGov").value), cs = (g && g.cities) || [];
+    $("#cityField").hidden = !cs.length; $("#cCity").innerHTML = '<option value="">' + (cs.length ? "اختاري المنطقة" : "") + "</option>" + cs.map((c) => "<option>" + esc(c.name) + "</option>").join("");
+    drawTotals();
+  });
+  $("#cCity").addEventListener("change", drawTotals);
   $("#cpApply").onclick = async () => {
     const code = $("#cpCode").value.trim(), m = $("#cpMsg");
     if (!code) { coupon = null; m.textContent = ""; return drawTotals(); }
     m.textContent = "بنتأكد…"; m.className = "small muted";
     try {
-      const r = await fetch("/api/shop?a=coupon&code=" + encodeURIComponent(code) + "&sub=" + total());
+      const r = await fetch("/api/shop?a=coupon&code=" + encodeURIComponent(code) + "&sub=" + total() + "&items=" + encodeURIComponent(JSON.stringify(cart.map((l) => { const p = byId(l.id); return { id: p.id, type: p.type, price: p.price, qty: l.qty }; }))));
       const d = await r.json();
       if (d.ok) { coupon = { code: d.code, discount: d.discount, freeShipping: d.freeShipping }; m.textContent = "تم تطبيق الكوبون ✓"; m.className = "small ok"; }
       else { coupon = null; m.textContent = d.why || "الكوبون مش صالح"; m.className = "small err-t"; }
@@ -519,16 +536,26 @@
     const lines = cart.map((l, i) => { const p = byId(l.id);
       return (i + 1) + ") " + p.name + (p.code ? " — كود " + p.code : "") + (l.color ? " — " + l.color : "") + " — " + l.size + " — عدد " + l.qty + " — " + (p.price == null ? "السعر يتأكد" : money(p.price * l.qty)); });
     const msg = ["طلب جديد من موقع شام فاشون", "", ...lines, "", "الإجمالي: " + money(total()) + (hasAsk() ? " + موديلات سعرها يتأكد" : "") + " + الشحن", "",
-      "الاسم: " + v("#cName"), "الموبايل: " + v("#cPhone"), "المحافظة: " + v("#cGov"), "العنوان: " + v("#cAddr"), "الدفع: " + v("#cPay"),
+      "الاسم: " + v("#cName"), "الموبايل: " + v("#cPhone"), "المحافظة: " + v("#cGov") + ($("#cCity").value ? " — " + $("#cCity").value : ""), "العنوان: " + v("#cAddr"), "الدفع: " + v("#cPay"),
       v("#cNotes") ? "ملاحظات: " + v("#cNotes") : null].filter((x) => x !== null).join("\n");
     const btn = $("#sendOrder"); btn.disabled = true; btn.textContent = "بنسجل طلبك…";
     let num = "", res = null;
+    // مفتاح ثابت للمحاولة دي: لو الزرار اتداس مرتين أو النت قطع وعادت، الطلب بيتسجل مرة واحدة بس
+    const sig = JSON.stringify([cart, v("#cPhone")]); let idem;
+    try { const k = JSON.parse(sessionStorage.getItem("sham_idem") || "{}"); idem = k.sig === sig ? k.id : (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); sessionStorage.setItem("sham_idem", JSON.stringify({ sig, id: idem })); } catch (e) { idem = Date.now().toString(36); }
     try {
       const r = await fetch("/api/shop?a=order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        items: cart.map((l) => ({ id: l.id, color: l.color, size: l.size, qty: l.qty })), coupon: coupon && coupon.code, src: SRC,
-        customer: { name: v("#cName"), phone: v("#cPhone").replace(/[\s-]/g, ""), gov: v("#cGov"), addr: v("#cAddr"), pay: v("#cPay"), notes: v("#cNotes") } }) });
+        idem, utm: location.search.slice(0, 200), ref: document.referrer.slice(0, 200),
+        items: cart.map((l) => ({ id: l.id, color: l.color, size: /^سن /.test(l.size) ? "" : l.size, age: /^سن /.test(l.size) ? l.size.slice(3) : "", qty: l.qty })), coupon: coupon && coupon.code, src: SRC,
+        customer: { name: v("#cName"), phone: v("#cPhone").replace(/[\s-]/g, ""), gov: v("#cGov"), city: $("#cCity").value, addr: v("#cAddr"), pay: v("#cPay"), notes: v("#cNotes") } }) });
       if (r.ok) { res = await r.json(); num = res.id; }
+      else if (r.status === 409 || r.status === 400 || r.status === 429) {
+        const d = await r.json().catch(() => ({}));
+        btn.disabled = false; btn.textContent = "ابعتي الطلب على الواتساب";
+        return err(d.error === "out_of_stock" || d.error === "sold_out" ? "للأسف " + (d.product || "قطعة في السلة") + " خلصت. شيليها أو غيّري المقاس/اللون، والسلة محفوظة." : d.error === "coupon_exhausted" ? "الكوبون خلص. شيليه وجربي تاني." : r.status === 429 ? "محاولات كتير، استني دقايق وجربي تاني." : "راجعي البيانات وجربي تاني.");
+      }
     } catch (e) {}
+    if (num) try { sessionStorage.removeItem("sham_idem"); } catch (e) {}
     btn.disabled = false; btn.textContent = "ابعتي الطلب على الواتساب";
     let full = msg;
     if (num) {
@@ -543,7 +570,14 @@
     $("#drawerTitle").textContent = "خلاص تقريباً!";
     cart = []; coupon = null; save(); $("#cartCount").textContent = "0"; $("#cpCode").value = ""; $("#cpMsg").textContent = "";
     window.open(link, "_blank", "noopener");
+    if (num) { const p4 = v("#cPhone").replace(/\D/g, "").slice(-4); const ping = () => fetch("/api/shop?a=wa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: num, p4 }), keepalive: true }).catch(() => {}); ping(); $("#doneWa").onclick = ping; }
   };
 
   shell(); drawCart(); route();
+}
+// الكتالوج من قاعدة البيانات (متخزّن مؤقتاً على الـ CDN)، ولو فيه مشكلة بنستخدم products.js الاحتياطي
+(function () {
+  let done = false; const go = () => { if (!done) { done = true; shamBoot(); } };
+  const t = setTimeout(go, 3500);
+  fetch("/api/shop?a=catalog").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.products && d.products.length) window.PRODUCTS = d.products; }).catch(() => {}).finally(() => { clearTimeout(t); go(); });
 })();

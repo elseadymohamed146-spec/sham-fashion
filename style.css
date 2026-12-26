@@ -430,3 +430,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .rv-top{display:flex;justify-content:space-between;align-items:center}
 .rv p{margin:6px 0 0}
 .stars{color:#d4a24c;letter-spacing:2px;direction:ltr}.stars .off{color:#e2d9cb}
+
+.was{color:var(--muted);font-weight:400;font-size:.85em;margin-inline-start:6px}
+.opt.out,.opt:disabled{opacity:.4;text-decoration:line-through;cursor:not-allowed}
