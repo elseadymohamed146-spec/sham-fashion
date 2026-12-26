@@ -397,3 +397,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .main-img:hover .g-nav{opacity:1}
 .g-prev{inset-inline-start:10px}.g-next{inset-inline-end:10px}
 @media (max-width:720px){.g-nav{opacity:1}}
+
+.tag.sold{background:#6b6b6b}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.field.need .opts .opt{border-color:var(--sale);background:#fdf1ef}
+.field.need label{color:var(--sale)}
+.field.need input{border-color:var(--sale)}
+.field.need{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}

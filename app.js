@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const S = window.STORE, P = window.PRODUCTS || [];
+  const S = window.STORE, P = (window.PRODUCTS || []).filter((p) => !p.hidden);
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -113,7 +113,7 @@
     const hand = /يدوي/.test(p.note || "");
     return '<article class="card"><div class="card-top">' +
       '<a class="card-media" href="#/p/' + p.id + '" aria-label="' + esc(p.name) + '">' +
-        (hand ? '<span class="tag copper">تطريز يدوي</span>' : p.isNew ? '<span class="tag">جديد</span>' : "") +
+        (p.soldOut ? '<span class="tag sold">نفدت</span>' : hand ? '<span class="tag copper">تطريز يدوي</span>' : p.isNew ? '<span class="tag">جديد</span>' : "") +
         media(p, "im1", 1) + (p.image2 ? '<img class="im im2" src="/' + esc(p.image2) + '" alt="" loading="lazy" onerror="this.remove()">' : "") +
       "</a>" +
       '<div class="quick"><button class="btn" data-quick="' + p.id + '">اختاري المقاس</button></div></div>' +
@@ -312,16 +312,22 @@
 
     const sel = { qty: 1 };
     const opts = (box, key) => { if (!box) return; const bs = $$(".opt", box); if (bs.length === 1) { bs[0].setAttribute("aria-pressed", "true"); sel[key] = bs[0].textContent; }
-      box.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; bs.forEach((o) => o.setAttribute("aria-pressed", o === b)); sel[key] = b.textContent; $("#pErr").hidden = true; }; };
+      box.onclick = (e) => { const b = e.target.closest(".opt"); if (!b) return; bs.forEach((o) => o.setAttribute("aria-pressed", o === b)); sel[key] = b.textContent; $("#pErr").hidden = true; box.closest(".field").classList.remove("need"); }; };
     opts($("#optColor"), "color"); opts($("#optSize"), "size");
     $(".qty", view).onclick = (e) => { const b = e.target.closest("button"); if (!b) return; sel.qty = Math.max(1, Math.min(20, sel.qty + Number(b.dataset.q))); $("#qty").textContent = sel.qty; };
     const tryAdd = (go) => {
-      const err = (m) => { $("#pErr").textContent = m; $("#pErr").hidden = false; };
-      if (p.colors.length && !sel.color) return err("اختاري اللون");
-      if (kids) { const a = $("#age").value.trim(); if (!a) return err("اكتبي سن البنت"); sel.size = "سن " + a; }
-      else if (!sel.size) return err("اختاري المقاس");
+      if (p.soldOut) { window.open(waUrl("أهلاً، الموديل " + p.name + (p.code ? " كود " + p.code : "") + " هيرجع إمتى؟"), "_blank", "noopener"); return; }
+      const err = (m, box) => {
+        $("#pErr").textContent = m; $("#pErr").hidden = false; toast(m);
+        const f = box && box.closest(".field");
+        if (f) { f.classList.remove("need"); void f.offsetWidth; f.classList.add("need"); f.scrollIntoView({ behavior: "smooth", block: "center" }); }
+      };
+      if (p.colors.length && !sel.color) return err("اختاري اللون الأول", $("#optColor"));
+      if (kids) { const a = $("#age").value.trim(); if (!a) return err("اكتبي سن البنت الأول", $("#age")); sel.size = "سن " + a; }
+      else if (!sel.size) return err("اختاري المقاس الأول", $("#optSize"));
       addToCart(p, sel.color || "", sel.size, sel.qty); openCart(); if (go) showStep(true);
     };
+    if (p.soldOut) { $("#addBtn").textContent = "نفدت الكمية"; $("#addBtn").disabled = true; $("#buyNow").textContent = "اسألي هيرجع إمتى على الواتساب"; }
     $("#addBtn").onclick = () => tryAdd(false);
     $("#buyNow").onclick = () => tryAdd(true);
     $("#stickyBtn").onclick = () => { if ((p.colors.length && !sel.color) || (!kids && !sel.size) || (kids && !$("#age").value.trim())) { $("#buyNow").scrollIntoView({ behavior: "smooth", block: "center" }); tryAdd(true); } else tryAdd(true); };
@@ -356,9 +362,12 @@
     observe($("#view"));
   }
 
+  function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
+
   /* ---------- router ---------- */
   function route() {
     document.body.classList.remove("sticky-on");
+    if (typeof closeCart === "function" && !$("#drawer").hidden) closeCart();
     const h = decodeURIComponent(location.hash.slice(1) || "/");
     const [path, qs] = h.split("?"); const params = new URLSearchParams(qs || "");
     const parts = path.split("/").filter(Boolean);
