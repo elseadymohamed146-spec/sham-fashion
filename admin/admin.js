@@ -53,7 +53,7 @@
   let deleted = new Set();   // image paths to delete on save
   let tab = "products";
 
-  const dirty = () => JSON.stringify(P) !== P0 || JSON.stringify(S) !== S0 || Object.keys(pending).length || deleted.size;
+  const dirty = () => !!P0 && (JSON.stringify(P) !== P0 || JSON.stringify(S) !== S0 || Object.keys(pending).length || deleted.size);
   function markDirty() { $("#savebar").hidden = !dirty(); }
   function toast(m, bad) { const t = $("#toast"); t.textContent = m; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3500); }
   const imgUrl = (path) => (pending[path] ? pending[path].url : "/" + path);
