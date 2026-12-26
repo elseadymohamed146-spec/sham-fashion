@@ -31,31 +31,37 @@
 
 <!-- اللوحة -->
 <div id="app" class="app" hidden>
-  <aside class="side">
-    <img src="/images/logo-navy.png" alt="شام فاشون" class="side-logo">
-    <nav id="tabs">
-      <button data-tab="products" class="on">الموديلات</button>
-      <button data-tab="home">الصفحة الرئيسية</button>
-      <button data-tab="store">بيانات المتجر</button>
-      <button data-tab="sizes">المقاسات والأسئلة</button>
-      <button data-tab="categories">الأقسام</button>
-      <button data-tab="advanced">متقدم</button>
-    </nav>
-    <div class="side-foot">
-      <a href="/" target="_blank" rel="noopener">فتح الموقع ↗</a>
-      <a id="repoLink" target="_blank" rel="noopener">الكود على GitHub ↗</a>
-      <button id="logoutBtn" class="link">تسجيل خروج</button>
+  <header class="top">
+    <div class="brand">
+      <button class="icon-btn burger" id="burger" aria-label="القائمة"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <img src="/images/logo-mark.png" alt="" class="brand-mark">
+      <div><b>SHAM ADMIN</b> <span class="role" id="roleBadge"></span><small id="meEmail"></small></div>
     </div>
-  </aside>
-
-  <main class="main">
-    <div class="savebar" id="savebar" hidden>
-      <span id="saveMsg">فيه تغييرات لسه ماتحفظتش</span>
-      <div><button class="btn btn-light" id="discardBtn">إلغاء التغييرات</button><button class="btn btn-copper" id="saveBtn">حفظ ونشر على الموقع</button></div>
+    <div class="top-acts">
+      <a class="top-btn gold" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>معاينة المتجر</a>
+      <button class="top-btn" id="refreshBtn" title="تحديث"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+      <button class="top-btn" id="logoutBtn"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>خروج</button>
     </div>
-    <div id="view"></div>
-  </main>
+  </header>
+  <div class="body">
+    <aside class="side" id="side">
+      <p class="side-title">أقسام لوحة التحكم</p>
+      <nav id="tabs"></nav>
+      <div class="side-foot"><a id="repoLink" target="_blank" rel="noopener">الكود على GitHub ↗</a></div>
+    </aside>
+    <div class="scrim-a" id="scrimA" hidden></div>
+    <main class="main">
+      <div class="savebar" id="savebar" hidden>
+        <span id="saveMsg">فيه تغييرات على محتوى الموقع لسه ماتحفظتش</span>
+        <div><button class="btn btn-light" id="discardBtn">إلغاء التغييرات</button><button class="btn btn-gold" id="saveBtn">حفظ ونشر على الموقع</button></div>
+      </div>
+      <div id="view"></div>
+    </main>
+  </div>
 </div>
+
+<!-- نافذة عامة -->
+<div class="modal-wrap" id="dlg" hidden><div class="modal" id="dlgBox"></div></div>
 
 <!-- محرر الموديل -->
 <div class="modal-wrap" id="editor" hidden>

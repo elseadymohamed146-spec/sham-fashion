@@ -93,18 +93,30 @@
     </div>
   </div>
   <form class="drawer-body" id="checkoutView" hidden novalidate>
-    <p class="muted small">مش محتاجة حساب. هنكلمك على الواتساب نأكد الطلب ومصاريف الشحن.</p>
+    <p class="muted small">مش محتاجة حساب. طلبك بيتسجل وبعدين بيتبعت على الواتساب عشان نأكده.</p>
     <div class="field"><label for="cName">الاسم</label><input id="cName" autocomplete="name"></div>
     <div class="field"><label for="cPhone">رقم الموبايل</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
     <div class="field"><label for="cGov">المحافظة</label><select id="cGov"></select></div>
     <div class="field"><label for="cAddr">العنوان بالتفصيل</label><textarea id="cAddr" rows="2" autocomplete="street-address"></textarea></div>
     <div class="field"><label for="cPay">طريقة الدفع</label><select id="cPay"></select></div>
     <div class="field"><label for="cNotes">ملاحظات (اختياري)</label><textarea id="cNotes" rows="2" placeholder="الطول والوزن، أو أي تفاصيل"></textarea></div>
+    <div class="field"><label for="cpCode">كوبون خصم (اختياري)</label><div class="cp-row"><input id="cpCode" autocomplete="off" dir="ltr"><button type="button" class="btn btn-outline" id="cpApply">تطبيق</button></div><p class="small" id="cpMsg"></p></div>
     <p class="err" id="cErr" hidden></p>
   </form>
+  <div class="drawer-body done" id="doneView" hidden>
+    <div class="done-ic">✓</div>
+    <h3>طلبك اتسجل</h3>
+    <p class="done-num" id="doneNum"></p>
+    <p class="muted">آخر خطوة: ابعتي رسالة الطلب على الواتساب عشان نأكده معاكي.</p>
+    <a class="btn btn-copper btn-block" id="doneWa" target="_blank" rel="noopener">ابعتي الطلب على الواتساب</a>
+    <button class="btn-link" data-close-drawer>كمّلي تسوق</button>
+  </div>
   <div class="drawer-foot" id="drawerFoot">
+    <div class="sum-row" id="subRow" hidden><span>المجموع</span><span id="cartSub"></span></div>
+    <div class="sum-row" id="discRow" hidden><span>الخصم</span><span id="cartDisc"></span></div>
+    <div class="sum-row" id="shipRow" hidden><span>الشحن</span><span id="cartShip"></span></div>
     <div class="total-row"><span>الإجمالي</span><b id="cartTotal">0</b></div>
-    <p class="muted small">+ مصاريف الشحن حسب المحافظة</p>
+    <p class="muted small" id="shipNote">+ مصاريف الشحن حسب المحافظة</p>
     <button class="btn btn-dark btn-block" id="toCheckout">إتمام الطلب</button>
     <button class="btn btn-copper btn-block" id="sendOrder" hidden>ابعتي الطلب على الواتساب</button>
     <button class="btn-link" id="backToCart" hidden>رجوع للسلة</button>

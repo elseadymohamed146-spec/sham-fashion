@@ -11,7 +11,21 @@
   const catLabel = (t) => (S.categories.find((c) => c.type === t) || { label: t }).label;
   const waUrl = (text) => "https://wa.me/" + S.whatsapp + (text ? "?text=" + encodeURIComponent(text) : "");
   const norm = (s) => String(s).replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
-  const GOVS = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"];
+  // ألوان المتجر من لوحة التحكم
+  if (S.theme) { const r = document.documentElement.style; if (S.theme.navy) r.setProperty("--navy", S.theme.navy); if (S.theme.copper) r.setProperty("--copper", S.theme.copper); if (S.theme.cream) r.setProperty("--cream", S.theme.cream); }
+  // الزبونة جاية منين (فيسبوك/إنستجرام/...) — بيتسجل مع الطلب
+  const SRC = (() => {
+    try {
+      const q = new URLSearchParams(location.search), raw = (q.get("src") || q.get("utm_source") || "").toLowerCase(), ref = document.referrer.toLowerCase();
+      const pickSrc = (s) => /fb|facebook/.test(s) ? "facebook" : /ig|instagram/.test(s) ? "instagram" : /wa|whatsapp/.test(s) ? "whatsapp" : /tiktok|tt/.test(s) ? "tiktok" : /telegram|t\.me|tg/.test(s) ? "telegram" : "";
+      const found = pickSrc(raw) || (ref && !ref.includes(location.host) ? pickSrc(ref) : "");
+      if (found) sessionStorage.setItem("sham_src", found);
+      return sessionStorage.getItem("sham_src") || "website";
+    } catch (e) { return "website"; }
+  })();
+  const GOVS0 = ["القاهرة","الجيزة","الإسكندرية","القليوبية","الشرقية","الدقهلية","الغربية","المنوفية","البحيرة","كفر الشيخ","دمياط","بورسعيد","الإسماعيلية","السويس","الفيوم","بني سويف","المنيا","أسيوط","سوهاج","قنا","الأقصر","أسوان","البحر الأحمر","الوادي الجديد","مطروح","شمال سيناء","جنوب سيناء"];
+  const GOVS = (S.governorates || GOVS0.map((name) => ({ name, fee: "" }))).filter((g) => g.active !== false);
+  const govFee = (name) => { const g = GOVS.find((x) => x.name === name); return g && g.fee !== "" && g.fee != null ? Number(g.fee) : null; };
   const ICON = {
     truck: '<svg viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>',
     cash: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>',
@@ -70,7 +84,7 @@
     $("#footMail").textContent = S.email;
     $("#year").textContent = new Date().getFullYear();
     $("#payTags").innerHTML = S.payment.map((p) => "<span>" + esc(p) + "</span>").join("");
-    $("#cGov").innerHTML = '<option value="">اختاري المحافظة</option>' + GOVS.map((g) => "<option>" + g + "</option>").join("");
+    $("#cGov").innerHTML = '<option value="">اختاري المحافظة</option>' + GOVS.map((g) => "<option>" + esc(g.name) + "</option>").join("");
     $("#cPay").innerHTML = S.payment.map((p) => "<option>" + esc(p) + "</option>").join("");
 
     // rotating announcement
@@ -281,9 +295,14 @@
         "<details><summary>الدفع</summary><ul>" + S.payment.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></details>" +
         "<details><summary>الاستبدال والاسترجاع</summary><ul>" + S.policy.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></details>" +
         "<details><summary>جدول المقاسات</summary>" + sizeTable() + "</details>" + (S.faq || []).map((f) => "<details><summary>" + esc(f.q) + "</summary><p class=\"faq-a\">" + esc(f.a) + "</p></details>").join("") + "</div></div>" +
+      (S.reviewsEnabled !== false ? '<section class="reviews" id="reviews"><div class="rv-head"><h2>آراء الزباين</h2><button class="btn btn-outline" id="rvOpen">اكتبي رأيك</button></div>' +
+        '<form class="rv-form" id="rvForm" hidden><div class="stars-in" id="rvStars">' + [1,2,3,4,5].map((n) => '<button type="button" data-s="' + n + '" aria-label="' + n + ' نجوم">★</button>').join("") + '</div>' +
+        '<input id="rvName" placeholder="اسمك" maxlength="40"><textarea id="rvText" rows="3" placeholder="رأيك في الموديل والخامة والتوصيل" maxlength="600"></textarea><button class="btn btn-dark" type="submit">ابعتي رأيك</button><p class="small muted" id="rvMsg"></p></form>' +
+        '<div id="rvList" class="rv-list"><p class="muted small">جاري التحميل…</p></div></section>' : "") +
       '<div class="sticky-buy" id="stickyBuy"><div><b>' + esc(p.name) + '</b><span>' + money(p.price) + '</span></div><button class="btn btn-dark" id="stickyBtn">اطلبي دلوقتي</button></div>' +
       (related.length ? '<div class="s-head side"><div><h2 style="font-size:30px">ممكن يعجبك كمان</h2></div></div><div style="padding-bottom:80px">' + slider(related) + "</div>" : "") + "</div>";
 
+    if (S.reviewsEnabled !== false) loadReviews(p);
     // real photos
     const main = $("#mainImg"), tbox = $(".thumbs", view);
     if (p.images && p.images.length) {
@@ -362,6 +381,31 @@
     observe($("#view"));
   }
 
+  function loadReviews(p) {
+    const box = $("#rvList"); let rating = 5;
+    const stars = (n) => "★★★★★".slice(0, n) + '<span class="off">' + "★★★★★".slice(n) + "</span>";
+    fetch("/api/shop?a=reviews&p=" + encodeURIComponent(p.id)).then((r) => r.ok ? r.json() : { reviews: [] }).then((d) => {
+      if (!$("#rvList")) return;
+      const list = d.reviews || [];
+      box.innerHTML = list.length ? list.map((r) => '<div class="rv"><div class="rv-top"><b>' + esc(r.name) + '</b><span class="stars">' + stars(r.rating) + "</span></div><p>" + esc(r.text) + "</p></div>").join("")
+        : '<p class="muted small">لسه مفيش آراء على الموديل ده. كوني أول واحدة تكتب رأيها.</p>';
+    }).catch(() => { box.innerHTML = '<p class="muted small">لسه مفيش آراء على الموديل ده.</p>'; });
+    const paint = () => $$("#rvStars button").forEach((b) => b.classList.toggle("on", +b.dataset.s <= rating));
+    paint();
+    $("#rvStars").onclick = (e) => { const b = e.target.closest("button"); if (b) { rating = +b.dataset.s; paint(); } };
+    $("#rvOpen").onclick = () => { $("#rvForm").hidden = !$("#rvForm").hidden; };
+    $("#rvForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const name = $("#rvName").value.trim(), text = $("#rvText").value.trim(), msg = $("#rvMsg");
+      if (!name || text.length < 3) { msg.textContent = "اكتبي اسمك ورأيك"; return; }
+      msg.textContent = "بنبعت…";
+      try {
+        const r = await fetch("/api/shop?a=review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ p: p.id, name, text, rating }) });
+        if (!r.ok) throw 0;
+        $("#rvForm").reset(); msg.textContent = "شكراً! رأيك هيظهر بعد المراجعة.";
+      } catch (err) { msg.textContent = "مقدرناش نبعت دلوقتي. ممكن تبعتي رأيك على الواتساب."; }
+    };
+  }
   function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 2600); }
 
   /* ---------- router ---------- */
@@ -408,7 +452,20 @@
         '<div class="qty"><button data-i="' + i + '" data-d="1" aria-label="أكتر">+</button><span>' + l.qty + '</span><button data-i="' + i + '" data-d="-1" aria-label="أقل">−</button></div></div>' +
         '<div class="lp">' + (p.price == null ? '<span class="small muted">السعر على الواتساب</span>' : money(p.price * l.qty)) + '<br><button class="rm" data-rm="' + i + '">حذف</button></div></div>';
     }).join("");
-    $("#cartTotal").textContent = money(total()) + (hasAsk() ? " +" : "");
+    drawTotals();
+  }
+  let coupon = null; // {code, discount, freeShipping}
+  function drawTotals() {
+    const sub = total(), co = !$("#checkoutView").hidden, gov = $("#cGov").value;
+    let ship = co && gov ? govFee(gov) : null;
+    if (coupon && coupon.freeShipping) ship = 0;
+    const disc = coupon ? coupon.discount : 0;
+    $("#subRow").hidden = !co || !(disc || ship != null);
+    $("#cartSub").textContent = money(sub);
+    $("#discRow").hidden = !disc; $("#cartDisc").textContent = "− " + money(disc);
+    $("#shipRow").hidden = !co; $("#cartShip").textContent = ship == null ? (gov ? "يتأكد على الواتساب" : "اختاري المحافظة") : ship === 0 ? "مجاناً" : money(ship);
+    $("#shipNote").hidden = co;
+    $("#cartTotal").textContent = money(sub - disc + (ship || 0)) + (hasAsk() ? " +" : "");
   }
   $("#cartItems").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -421,6 +478,8 @@
     $("#cartView").hidden = co; $("#checkoutView").hidden = !co;
     $("#toCheckout").hidden = co; $("#sendOrder").hidden = !co; $("#backToCart").hidden = !co;
     $("#drawerTitle").textContent = co ? "بيانات التوصيل" : "السلة";
+    $("#doneView").hidden = true; $("#drawerFoot").style.display = cart.length ? "" : "none";
+    drawTotals();
   }
   function openCart() {
     showStep(false); drawer.hidden = false; scrim.hidden = false; document.body.style.overflow = "hidden";
@@ -436,7 +495,20 @@
   $("#backToCart").onclick = () => showStep(false);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { const sm = $("#sizeModal"); if (sm) sm.classList.remove("on"); if (!drawer.hidden) closeCart(); $("#mobileMenu").hidden = true; } });
 
-  $("#sendOrder").onclick = () => {
+  $("#cGov").addEventListener("change", drawTotals);
+  $("#cpApply").onclick = async () => {
+    const code = $("#cpCode").value.trim(), m = $("#cpMsg");
+    if (!code) { coupon = null; m.textContent = ""; return drawTotals(); }
+    m.textContent = "بنتأكد…"; m.className = "small muted";
+    try {
+      const r = await fetch("/api/shop?a=coupon&code=" + encodeURIComponent(code) + "&sub=" + total());
+      const d = await r.json();
+      if (d.ok) { coupon = { code: d.code, discount: d.discount, freeShipping: d.freeShipping }; m.textContent = "تم تطبيق الكوبون ✓"; m.className = "small ok"; }
+      else { coupon = null; m.textContent = d.why || "الكوبون مش صالح"; m.className = "small err-t"; }
+    } catch (e) { coupon = null; m.textContent = "مقدرناش نتأكد من الكوبون دلوقتي"; m.className = "small err-t"; }
+    drawTotals();
+  };
+  $("#sendOrder").onclick = async () => {
     const v = (id) => $(id).value.trim();
     const err = (m) => { $("#cErr").textContent = m; $("#cErr").hidden = false; };
     $("#cErr").hidden = true;
@@ -449,7 +521,28 @@
     const msg = ["طلب جديد من موقع شام فاشون", "", ...lines, "", "الإجمالي: " + money(total()) + (hasAsk() ? " + موديلات سعرها يتأكد" : "") + " + الشحن", "",
       "الاسم: " + v("#cName"), "الموبايل: " + v("#cPhone"), "المحافظة: " + v("#cGov"), "العنوان: " + v("#cAddr"), "الدفع: " + v("#cPay"),
       v("#cNotes") ? "ملاحظات: " + v("#cNotes") : null].filter((x) => x !== null).join("\n");
-    window.open(waUrl(msg), "_blank", "noopener");
+    const btn = $("#sendOrder"); btn.disabled = true; btn.textContent = "بنسجل طلبك…";
+    let num = "", res = null;
+    try {
+      const r = await fetch("/api/shop?a=order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        items: cart.map((l) => ({ id: l.id, color: l.color, size: l.size, qty: l.qty })), coupon: coupon && coupon.code, src: SRC,
+        customer: { name: v("#cName"), phone: v("#cPhone").replace(/[\s-]/g, ""), gov: v("#cGov"), addr: v("#cAddr"), pay: v("#cPay"), notes: v("#cNotes") } }) });
+      if (r.ok) { res = await r.json(); num = res.id; }
+    } catch (e) {}
+    btn.disabled = false; btn.textContent = "ابعتي الطلب على الواتساب";
+    let full = msg;
+    if (num) {
+      full = msg.replace("طلب جديد من موقع شام فاشون", "طلب جديد من موقع شام فاشون — رقم #" + num);
+      if (res.discount) full = full.replace(/الإجمالي: .*/, "الإجمالي بعد الخصم (" + coupon.code + "): " + money(res.total) + (hasAsk() ? " + موديلات سعرها يتأكد" : "") + (res.shipping == null ? " + الشحن" : " شامل الشحن"));
+      else if (res.shipping != null) full = full.replace(/الإجمالي: .*/, "الإجمالي: " + money(res.total) + (hasAsk() ? " + موديلات سعرها يتأكد" : "") + " شامل الشحن");
+    }
+    const link = waUrl(full);
+    $("#doneNum").textContent = num ? "رقم طلبك #" + num : "";
+    $("#doneWa").href = link;
+    $("#cartView").hidden = true; $("#checkoutView").hidden = true; $("#doneView").hidden = false; $("#drawerFoot").style.display = "none";
+    $("#drawerTitle").textContent = "خلاص تقريباً!";
+    cart = []; coupon = null; save(); $("#cartCount").textContent = "0"; $("#cpCode").value = ""; $("#cpMsg").textContent = "";
+    window.open(link, "_blank", "noopener");
   };
 
   shell(); drawCart(); route();

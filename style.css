@@ -406,3 +406,27 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .field.need input{border-color:var(--sale)}
 .field.need{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+
+/* checkout extras */
+.sum-row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:4px}
+.cp-row{display:flex;gap:8px}.cp-row input{flex:1}.cp-row .btn{padding:10px 16px}
+.small.ok{color:#2e7d4f}.small.err-t{color:var(--sale)}
+.done{text-align:center;padding-top:40px}
+.done-ic{width:64px;height:64px;border-radius:50%;background:#e3f1e8;color:#2e7d4f;font-size:32px;display:grid;place-items:center;margin:0 auto 12px}
+.done h3{font-family:"El Messiri",serif;color:var(--navy);font-size:26px;margin:0}
+.done-num{font-weight:700;color:var(--copper-d);font-size:18px;margin:6px 0 10px}
+.done .btn{margin:18px 0 10px}
+/* reviews */
+.reviews{max-width:900px;margin:10px auto 60px;padding:0 4px}
+.rv-head{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px}
+.rv-head h2{font-family:"El Messiri",serif;color:var(--navy);font-size:28px;margin:0}
+.rv-form{display:grid;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px}
+.rv-form input,.rv-form textarea{border:1px solid var(--line);border-radius:6px;padding:10px;font:inherit;background:#fff}
+.stars-in{display:flex;gap:4px;direction:ltr;justify-content:flex-end}
+.stars-in button{background:none;border:0;font-size:28px;color:#d9cfc0;cursor:pointer;padding:0}
+.stars-in button.on{color:#d4a24c}
+.rv-list{display:grid;gap:12px}
+.rv{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.rv-top{display:flex;justify-content:space-between;align-items:center}
+.rv p{margin:6px 0 0}
+.stars{color:#d4a24c;letter-spacing:2px;direction:ltr}.stars .off{color:#e2d9cb}
