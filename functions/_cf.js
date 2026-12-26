@@ -1,5 +1,5 @@
 // غلاف Cloudflare Pages Functions لنفس الـ handlers (بديل vercel() في api/_http.js)
-import { errorOut } from "../api/_http.js";
+import { errorOut, run } from "../api/_http.js";
 export function cf(handler) {
   return async ({ request, env, waitUntil }) => {
     // كاش Cloudflare للردود العامة (الكتالوج والتقييمات): أغلب الزيارات مابتلمسش قاعدة البيانات ولا بتستهلك وقت معالجة
@@ -18,7 +18,7 @@ export function cf(handler) {
       cookie: (name) => { const m = (headers.cookie || "").match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)")); return m ? decodeURIComponent(m[1]) : ""; }
     };
     let out;
-    try { out = await handler(ctx); } catch (e) { console.error(e); out = errorOut(e); }
+    try { out = await run(handler, ctx); } catch (e) { console.error(e); out = errorOut(e); }
     const h = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
     for (const [k, v] of Object.entries(out.headers || {})) h.set(k, v);
     if (out.cookie) h.append("Set-Cookie", out.cookie);

@@ -10,7 +10,7 @@ async function start() {
     $("#login").hidden = true; $("#app").hidden = false;
     $("#repoLink").href = "https://github.com/" + OWNER + "/" + REPO;
     $("#meEmail").textContent = ME.user.email;
-    $("#roleBadge").textContent = ME.user.roleName + (BRANCH !== "main" ? " · نسخة تجربة (" + BRANCH + ")" : "");
+    $("#roleBadge").textContent = ME.user.roleName + (ME.env && ME.env !== "production" ? " · " + (ME.env === "preview" ? "نسخة تجربة" : "تطوير") + " (" + BRANCH + ")" : "");
     const h = location.hash.slice(1).split("?")[0];
     if (NAV.some((n) => n.id === h && can(n.perm))) tab = h;
     if (!can((NAV.find((n) => n.id === tab) || {}).perm)) tab = NAV.find((n) => n.id && can(n.perm)).id;
@@ -28,7 +28,7 @@ $("#loginForm").onsubmit = async (e) => {
   try {
     const r = await fetch("/api/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
     if (r.status === 200) { $("#passInput").value = ""; await start(); }
-    else showLogin(r.status === 401 ? "الإيميل أو الباسورد غلط." : r.status === 429 ? "محاولات كتير. استنى 10 دقايق وجرب تاني." : r.status === 503 ? "لسه الإيميل والباسورد ماتظبطوش في إعدادات Vercel." : "حصلت مشكلة، جرب تاني.");
+    else showLogin(r.status === 401 ? "الإيميل أو الباسورد غلط." : r.status === 429 ? "محاولات كتير على الحساب ده أو من الجهاز ده. استنى 15 دقيقة وجرب تاني." : r.status === 503 ? "لسه الإيميل والباسورد ماتظبطوش في إعدادات Vercel." : "حصلت مشكلة، جرب تاني.");
   } catch (err) { showLogin("مفيش اتصال، جرب تاني."); } finally { $("#loginBtn").disabled = false; }
 };
 $("#logoutBtn").onclick = () => { if (dirty() && !confirm("فيه تغييرات ماتنشرتش. تخرج برضه؟")) return; fetch("/api/login", { method: "DELETE", credentials: "same-origin" }).finally(() => { S0 = ""; ME = null; showLogin(); }); };

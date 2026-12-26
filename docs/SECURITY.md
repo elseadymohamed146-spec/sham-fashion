@@ -1,6 +1,10 @@
 # SECURITY
 - Server-side RBAC on every admin action (`module:action`); owner-only: users/roles, audit, backup, order deletion (cancelled + reason).
-- Passwords: scrypt + salt; sessions in DB (HttpOnly, Secure, SameSite=Strict, 14 days), revoke one/all, login attempts logged, rate limits (login 10/10min, orders 8/10min, reviews 3/h).
+- Passwords (OWASP Password Storage): bcrypt cost 12 via pgcrypto; policy 10–64 chars, rejects common/repeated/email-containing; constant-time comparisons; no user enumeration (dummy bcrypt for unknown emails, same error).
+- Sessions (OWASP Session Mgmt): 256-bit random id, stored only as SHA-256 in DB; cookie HttpOnly+Secure+SameSite=Strict, Path=/api, HMAC-signed; idle timeout 12 h, absolute 14 days; new id on login; logout + password change revoke; owner can revoke any session.
+- Brute force: per-IP 10/10 min + per-account lock after 5 failures in 15 min; all attempts logged.
+- Rate limits: orders 8/10 min per IP (idempotent retries exempt), reviews 3/h, coupons 20/10 min.
+- Environments: DB tagged with its environment on first migration; a deployment refuses a DB from another environment (prevents preview using production data). Test data uses obviously fake phones (0100000xxxx).
 - CSRF: SameSite=Strict cookie scoped to /api + JSON bodies. XSS: all output escaped; no HTML/JS from admin is executed. SQL: parameterized queries only.
 - Prices, stock, coupons, shipping recomputed on the server; idempotent order creation.
 - Secrets only in env vars; GitHub token never reaches the browser; no customer data in GitHub or public JS.

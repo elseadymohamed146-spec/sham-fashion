@@ -431,9 +431,19 @@ async function handler(ctx) {
     if (process.env.GITHUB_TOKEN) {
       try { const r = await (await fetch("https://api.github.com/repos/elseadymohamed146-spec/sham-fashion", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "sham-admin" } })).json(); repo = { sizeKB: r.size }; } catch (e) {}
     }
+    // استهلاك فعلي من Neon API (لو المفتاح متحط) — مفيش أرقام تقديرية
+    let neon = null;
+    if (process.env.NEON_API_KEY && process.env.NEON_PROJECT_ID) {
+      try {
+        const r = await fetch("https://console.neon.tech/api/v2/projects/" + encodeURIComponent(process.env.NEON_PROJECT_ID), { headers: { Authorization: "Bearer " + process.env.NEON_API_KEY, Accept: "application/json" } });
+        const pj = r.ok ? (await r.json()).project : null;
+        if (pj) neon = { computeSeconds: pj.compute_time_seconds ?? null, activeSeconds: pj.active_time_seconds ?? null, storageBytes: pj.synthetic_storage_size ?? null, periodStart: pj.consumption_period_start ?? null, at: new Date().toISOString() };
+        else neon = { error: "HTTP " + r.status };
+      } catch (e) { neon = { error: "unreachable" }; }
+    }
     let images = null;
     try { const P = await db.one("SELECT count(*)::int n, coalesce(sum(jsonb_array_length(images)), 0)::int imgs FROM products"); images = P.imgs; } catch (e) {}
-    return ok({ db: { bytes: Number(size.b), limit: 1024 * 1024 * 1024 }, counts, repo, images, limits: { repoKB: 1024 * 1024, dbBytes: 1024 * 1024 * 1024 } });
+    return ok({ db: { bytes: Number(size.b), limit: 1024 * 1024 * 1024 }, counts, repo, images, neon, env: db.appEnv(), limits: { repoKB: 1024 * 1024, dbBytes: 1024 * 1024 * 1024, neonComputeHours: 100 } });
   }
   if (a === "backup") {
     const tables = ["products", "variants", "inventory_movements", "customers", "orders", "order_items", "order_history", "returns", "coupons", "reviews", "roles", "audit_logs"];

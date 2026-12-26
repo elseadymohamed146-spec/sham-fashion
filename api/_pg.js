@@ -18,7 +18,8 @@ function getClient() {
 }
 async function q(text, params = []) {
   client = client || getClient();
-  return client.query(text, params.map((v) => (v !== null && typeof v === "object" && !(v instanceof Date) ? JSON.stringify(v) : v)));
+  try { return await client.query(text, params.map((v) => (v !== null && typeof v === "object" && !(v instanceof Date) ? JSON.stringify(v) : v))); }
+  catch (e) { if (e && (e.code === "42P01" || /relation "[^"]+" does not exist/.test(e.message || ""))) ready = null; throw e; } // القاعدة اتغيرت (استرجاع مثلاً): الطلب الجاي يعيد الترحيل
 }
 const one = async (text, params) => (await q(text, params))[0] || null;
 

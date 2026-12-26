@@ -63,7 +63,7 @@ async function api(path, opts = {}) {
 const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
 const D = (a, params) => api("/api/data?a=" + a + (params ? "&" + new URLSearchParams(params) : ""));
 const DP = (a, body) => post("/api/data?a=" + a, body);
-const ERR = { bad_transition: "الانتقال ده مش مسموح من الحالة الحالية", reason_required: "اكتب سبب الإلغاء", out_of_stock: "المخزون مش كفاية", no_permission: "مالكش صلاحية للإجراء ده", owner_only: "للمالك بس", code_exists: "الكود ده مستخدم في منتج تاني", negative_stock: "الرصيد مش هينفع يبقى بالسالب", short: "الباسورد لازم يكون 10 حروف على الأقل", email: "الإيميل مش صحيح", role_in_use: "الدور ده عليه مستخدمين", only_cancelled_with_reason: "الحذف للطلبات الملغية بس، ومع سبب" };
+const ERR = { bad_transition: "الانتقال ده مش مسموح من الحالة الحالية", reason_required: "اكتب سبب الإلغاء", out_of_stock: "المخزون مش كفاية", no_permission: "مالكش صلاحية للإجراء ده", owner_only: "للمالك بس", code_exists: "الكود ده مستخدم في منتج تاني", negative_stock: "الرصيد مش هينفع يبقى بالسالب", short: "الباسورد لازم يكون 10 حروف على الأقل", long: "الباسورد لازم يكون 64 حرف بحد أقصى", weak: "الباسورد ضعيف أو شائع أو فيه الإيميل — اختار باسورد أقوى", not_ready: "شروط التفعيل لسه مكملتش", db_unavailable: "قاعدة البيانات مش متاحة دلوقتي — جرب تاني بعد شوية", db_env_mismatch: "قاعدة البيانات دي تبع بيئة تانية (حماية من خلط التجربة بالإنتاج)", too_many: "محاولات كتير، استنى شوية", email: "الإيميل مش صحيح", role_in_use: "الدور ده عليه مستخدمين", only_cancelled_with_reason: "الحذف للطلبات الملغية بس، ومع سبب" };
 const errMsg = (e) => ERR[e.message] || e.message;
 function toast(m, bad) { const t = $("#toast"); t.textContent = m; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (t.hidden = true), 3800); }
 function csvDownload(name, rows) {
@@ -208,7 +208,7 @@ async function start() {
     $("#login").hidden = true; $("#app").hidden = false;
     $("#repoLink").href = "https://github.com/" + OWNER + "/" + REPO;
     $("#meEmail").textContent = ME.user.email;
-    $("#roleBadge").textContent = ME.user.roleName + (BRANCH !== "main" ? " · نسخة تجربة (" + BRANCH + ")" : "");
+    $("#roleBadge").textContent = ME.user.roleName + (ME.env && ME.env !== "production" ? " · " + (ME.env === "preview" ? "نسخة تجربة" : "تطوير") + " (" + BRANCH + ")" : "");
     const h = location.hash.slice(1).split("?")[0];
     if (NAV.some((n) => n.id === h && can(n.perm))) tab = h;
     if (!can((NAV.find((n) => n.id === tab) || {}).perm)) tab = NAV.find((n) => n.id && can(n.perm)).id;
@@ -226,7 +226,7 @@ $("#loginForm").onsubmit = async (e) => {
   try {
     const r = await fetch("/api/login", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
     if (r.status === 200) { $("#passInput").value = ""; await start(); }
-    else showLogin(r.status === 401 ? "الإيميل أو الباسورد غلط." : r.status === 429 ? "محاولات كتير. استنى 10 دقايق وجرب تاني." : r.status === 503 ? "لسه الإيميل والباسورد ماتظبطوش في إعدادات Vercel." : "حصلت مشكلة، جرب تاني.");
+    else showLogin(r.status === 401 ? "الإيميل أو الباسورد غلط." : r.status === 429 ? "محاولات كتير على الحساب ده أو من الجهاز ده. استنى 15 دقيقة وجرب تاني." : r.status === 503 ? "لسه الإيميل والباسورد ماتظبطوش في إعدادات Vercel." : "حصلت مشكلة، جرب تاني.");
   } catch (err) { showLogin("مفيش اتصال، جرب تاني."); } finally { $("#loginBtn").disabled = false; }
 };
 $("#logoutBtn").onclick = () => { if (dirty() && !confirm("فيه تغييرات ماتنشرتش. تخرج برضه؟")) return; fetch("/api/login", { method: "DELETE", credentials: "same-origin" }).finally(() => { S0 = ""; ME = null; showLogin(); }); };
@@ -1056,9 +1056,22 @@ VIEWS.usage = async function () {
     '<div class="grid-2">' + meter("قاعدة البيانات (Neon Free)", u.db.bytes / 1048576, 1024, "MB", "ساعات التشغيل الشهرية (100 CU-hour) بتتشاف من لوحة Neon نفسها، لأنها مش متاحة من جوه القاعدة.") +
       (u.repo ? meter("مساحة الكود والصور على GitHub", u.repo.sizeKB / 1024, 1024, "MB", "الحد ده إرشادي: GitHub بينصح يفضل المستودع أقل من 1 جيجا. لو قربنا منه، الصور هتتنقل لتخزين منفصل (Cloudinary أو R2) بخطة ترحيل وتكلفة واضحة قبل أي تنفيذ.") : '<div class="panel"><h3>GitHub</h3><p class="muted">مفتاح GitHub مش متحط.</p></div>') + "</div>" +
     '<div class="panel"><h3>الأعداد</h3>' + [["المنتجات", c.products], ["الصور المربوطة بمنتجات", u.images], ["ألوان×مقاسات", c.variants], ["الطلبات", c.orders], ["طلبات الشهر ده", c.orders_month], ["العملاء", c.customers], ["حركات المخزون", c.movements], ["سجل النشاط", c.audit]].map(([l, v]) => '<div class="lrow"><span>' + l + '</span><span class="pill">' + (v ?? "—") + "</span></div>").join("") + "</div>" +
+    (u.neon && !u.neon.error ? meter("ساعات تشغيل Neon (الشهر الحالي، من Neon API)", (u.neon.computeSeconds || 0) / 3600, u.limits.neonComputeHours, "CU-hour", "آخر قراءة: " + dt(u.neon.at)) :
+      '<div class="panel"><h3>ساعات تشغيل Neon</h3><p class="muted">' + (u.neon && u.neon.error ? "مقدرتش أقرا من Neon API (" + esc(u.neon.error) + ")." : "مش متاحة: محتاجة <code>NEON_API_KEY</code> و<code>NEON_PROJECT_ID</code> في إعدادات الاستضافة.") + " مش هيظهر هنا أي رقم تقديري.</p></div>") +
+    '<div class="panel" id="readyBox"><h3>جاهزية الطلبات الإنتاجية</h3><p class="muted">جاري الفحص…</p></div>' +
+    '<div class="panel"><h3>التحقق من الترحيل</h3><p class="muted">مقارنة كل منتج حقل بحقل (الكود، الاسم، القسم، السعر، الألوان، الوصف، الصور، العلامات) بين products.js وقاعدة البيانات. أي تعديل عملته بعد النقل هيظهر هنا كفرق طبيعي.</p><button class="btn btn-light" id="vmBtn">افحص الترحيل</button><div id="vmOut"></div></div>' +
     '<div class="panel"><h3>الترافيك وVercel</h3><p class="muted">Vercel مابيدّيش أرقام الاستهلاك من غير مفتاح خاص بيه. هتلاقيها في لوحة Vercel، تحت Usage. الموقع بيخفّف الحمل: الكتالوج بيتخزّن مؤقتاً 60 ثانية، ومفيش أي تحديث شغال في الخلفية.</p></div>' +
     '<div class="panel"><h3>النسخ الاحتياطي والتصدير</h3><p>نسخة كاملة من قاعدة البيانات (منتجات، مخزون وحركاته، طلبات، عملاء، مرتجعات، كوبونات، تقييمات، أدوار، سجل النشاط) بصيغة JSON، ومن غير باسوردات.</p><div class="qa"><button id="bkJson">تنزيل نسخة JSON كاملة</button><button data-go="orders">تصدير الطلبات (من صفحة الطلبات)</button><button data-go="products">تصدير المنتجات</button><button data-go="inventory">تصدير المخزون</button><button data-go="customers">تصدير العملاء</button></div>' +
       '<p class="muted">Neon نفسه بيحتفظ بنقطة استرجاع لآخر فترة (Point-in-time restore) حسب خطته.</p>' + (u.counts.products === 0 ? '<button class="btn btn-dark" id="impStatic2">نقل المنتجات الحالية من products.js</button>' : "") + "</div>";
+  $("#vmBtn").onclick = async () => { try { const r = await D("verify_migration"); $("#vmOut").innerHTML = '<p>' + r.source + " منتج في الملف، " + r.db + " في القاعدة. ناقص: " + r.missing.length + "، زيادة: " + r.extra.length + "، فروق حقول: " + r.diffCount + "</p>" + (r.diffs.length ? '<div class="tbl-wrap" style="max-height:40vh"><table class="tbl"><thead><tr><th>المنتج</th><th>الحقل</th><th>في الملف</th><th>في القاعدة</th></tr></thead><tbody>' + r.diffs.map((x) => '<tr><td class="ltr">' + esc(x.id) + "</td><td>" + esc(x.field) + '</td><td class="ltr" style="font-size:12px">' + esc(JSON.stringify(x.source)) + '</td><td class="ltr" style="font-size:12px">' + esc(JSON.stringify(x.db)) + "</td></tr>").join("") + "</tbody></table></div>" : '<p style="color:#237a46">✓ مطابق حقل بحقل</p>'); } catch (e) { toast(errMsg(e), true); } };
+  (async () => { try { const r = await D("readiness"); const box = $("#readyBox"); if (!box) return;
+    box.innerHTML = "<h3>جاهزية الطلبات الإنتاجية " + (r.live ? '<span class="st" style="--bg:#dff3e6;--fg:#237a46">الطلبات شغالة</span>' : '<span class="st" style="--bg:#fff1dc;--fg:#a8650f">الطلبات بالواتساب بس</span>') + '</h3><p class="muted">البيئة دي: <b>' + (r.env === "production" ? "الإنتاج" : r.env === "preview" ? "نسخة التجربة (الطلبات متاحة للاختبار ومش بتتحسب)" : "تطوير") + "</b>. في الإنتاج، الطلبات مش بتتسجل في النظام غير لما الشروط دي تكمل وتفعّلها، ولحد كده بتوصل على الواتساب زي ما هي دلوقتي.</p>" +
+      r.checks.map((c) => '<div class="lrow"><span>' + (c.ok ? "✅ " : "⛔ ") + esc(c.label) + '<br><small class="muted">' + esc(c.detail) + "</small></span></div>").join("") + (r.warnings.length ? '<p class="muted">⚠️ ' + r.warnings.map(esc).join("<br>") + "</p>" : "") +
+      (r.env === "production" ? (r.live ? '<button class="btn btn-danger" id="liveOff">إيقاف الطلبات (رجوع للواتساب بس)</button>' : '<button class="btn btn-dark" id="liveOn"' + (r.checks.every((c) => c.ok) ? "" : " disabled") + ">تفعيل الطلبات الإنتاجية</button>") : "");
+    const on = $("#liveOn"), off = $("#liveOff");
+    if (on) on.onclick = async () => { if (!confirm("تفعيل تسجيل الطلبات الحقيقية وحجز المخزون؟")) return; try { await DP("orders_mode", { live: true }); toast("الطلبات اتفعلت ✓"); VIEWS.usage(); } catch (e) { toast(errMsg(e), true); } };
+    if (off) off.onclick = async () => { try { await DP("orders_mode", { live: false }); toast("الطلبات رجعت للواتساب بس"); VIEWS.usage(); } catch (e) { toast(errMsg(e), true); } };
+  } catch (e) {} })();
   $("#bkJson").onclick = async () => { try { jsonDownload("sham-backup", await D("backup")); toast("اتنزلت ✓"); } catch (e) { toast(errMsg(e), true); } };
   if ($("#impStatic2")) $("#impStatic2").onclick = async () => { try { const r = await DP("products_import", { source: "static" }); toast("اتنقل " + r.after + " من " + r.source); VIEWS.usage(); } catch (e) { toast(errMsg(e), true); } };
 };

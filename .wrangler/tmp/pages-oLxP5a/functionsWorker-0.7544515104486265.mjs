@@ -60,7 +60,7 @@ function notImplementedClass(name) {
 }
 var init_utils = __esm({
   "../../tools/node_modules/unenv/dist/runtime/_internal/utils.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -74,7 +74,7 @@ var init_utils = __esm({
 var _timeOrigin, _performanceNow, nodeTiming, PerformanceEntry, PerformanceMark, PerformanceMeasure, PerformanceResourceTiming, PerformanceObserverEntryList, Performance, PerformanceObserver, performance;
 var init_performance = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/internal/perf_hooks/performance.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -321,7 +321,7 @@ var init_performance = __esm({
 // ../../tools/node_modules/unenv/dist/runtime/node/perf_hooks.mjs
 var init_perf_hooks = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/perf_hooks.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -359,7 +359,7 @@ var init_performance2 = __esm({
 var noop_default;
 var init_noop = __esm({
   "../../tools/node_modules/unenv/dist/runtime/mock/noop.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -373,7 +373,7 @@ import { Writable } from "node:stream";
 var _console, _ignoreErrors, _stderr, _stdout, log, info, trace, debug, table, error, warn, createTask, clear, count, countReset, dir, dirxml, group, groupEnd, groupCollapsed, profile, profileEnd, time, timeEnd, timeLog, timeStamp, Console, _times, _stdoutErrorHandler, _stderrErrorHandler;
 var init_console = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/console.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -416,7 +416,7 @@ var init_console = __esm({
 var workerdConsole, assert, clear2, context, count2, countReset2, createTask2, debug2, dir2, dirxml2, error2, group2, groupCollapsed2, groupEnd2, info2, log2, profile2, profileEnd2, table2, time2, timeEnd2, timeLog2, timeStamp2, trace2, warn2, console_default;
 var init_console2 = __esm({
   "../../tools/node_modules/@cloudflare/unenv-preset/dist/runtime/node/console.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -479,7 +479,7 @@ var init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console = __
 var hrtime;
 var init_hrtime = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/internal/process/hrtime.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -507,7 +507,7 @@ var init_hrtime = __esm({
 var ReadStream;
 var init_read_stream = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/internal/tty/read-stream.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -533,7 +533,7 @@ var init_read_stream = __esm({
 var WriteStream;
 var init_write_stream = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/internal/tty/write-stream.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -591,7 +591,7 @@ var init_write_stream = __esm({
 // ../../tools/node_modules/unenv/dist/runtime/node/tty.mjs
 var init_tty = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/tty.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -604,7 +604,7 @@ var init_tty = __esm({
 var NODE_VERSION;
 var init_node_version = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/internal/process/node-version.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -617,7 +617,7 @@ import { EventEmitter } from "node:events";
 var Process;
 var init_process = __esm({
   "../../tools/node_modules/unenv/dist/runtime/node/internal/process/process.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -864,7 +864,7 @@ var init_process = __esm({
 var globalProcess, getBuiltinModule, workerdProcess, unenvProcess, exit, features, platform, _channel, _debugEnd, _debugProcess, _disconnect, _events, _eventsCount, _exiting, _fatalException, _getActiveHandles, _getActiveRequests, _handleQueue, _kill, _linkedBinding, _maxListeners, _pendingMessage, _preload_modules, _rawDebug, _send, _startProfilerIdleNotifier, _stopProfilerIdleNotifier, _tickCallback, abort, addListener, allowedNodeEnvironmentFlags, arch, argv, argv0, assert2, availableMemory, binding, channel, chdir, config, connected, constrainedMemory, cpuUsage, cwd, debugPort, disconnect, dlopen, domain, emit, emitWarning, env, eventNames, execArgv, execPath, exitCode, finalization, getActiveResourcesInfo, getegid, geteuid, getgid, getgroups, getMaxListeners, getuid, hasUncaughtExceptionCaptureCallback, hrtime3, initgroups, kill, listenerCount, listeners, loadEnvFile, mainModule, memoryUsage, moduleLoadList, nextTick, off, on, once, openStdin, permission, pid, ppid, prependListener, prependOnceListener, rawListeners, reallyExit, ref, release, removeAllListeners, removeListener, report, resourceUsage, send, setegid, seteuid, setgid, setgroups, setMaxListeners, setSourceMapsEnabled, setuid, setUncaughtExceptionCaptureCallback, sourceMapsEnabled, stderr, stdin, stdout, throwDeprecation, title, traceDeprecation, umask, unref, uptime, version, versions, _process, process_default;
 var init_process2 = __esm({
   "../../tools/node_modules/@cloudflare/unenv-preset/dist/runtime/node/process.mjs"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -1112,7 +1112,7 @@ var init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process = __
 // ../db/schema.js
 var require_schema = __commonJS({
   "../db/schema.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -1287,7 +1287,7 @@ END $$`
 var require_serverless = __commonJS({
   "../../tools/node_modules/@neondatabase/serverless/index.js"(exports, module) {
     "use strict";
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -6877,7 +6877,7 @@ var require_serverless = __commonJS({
 // ../api/_pg.js
 var require_pg = __commonJS({
   "../api/_pg.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -6901,7 +6901,12 @@ var require_pg = __commonJS({
     __name(getClient, "getClient");
     async function q(text, params = []) {
       client = client || getClient();
-      return client.query(text, params.map((v) => v !== null && typeof v === "object" && !(v instanceof Date) ? JSON.stringify(v) : v));
+      try {
+        return await client.query(text, params.map((v) => v !== null && typeof v === "object" && !(v instanceof Date) ? JSON.stringify(v) : v));
+      } catch (e) {
+        if (e && (e.code === "42P01" || /relation "[^"]+" does not exist/.test(e.message || ""))) ready = null;
+        throw e;
+      }
     }
     __name(q, "q");
     var one = /* @__PURE__ */ __name(async (text, params) => (await q(text, params))[0] || null, "one");
@@ -6955,7 +6960,7 @@ var require_pg = __commonJS({
 // ../api/_auth.js
 var require_auth = __commonJS({
   "../api/_auth.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -7090,7 +7095,7 @@ var require_auth = __commonJS({
 // ../api/_catalog.js
 var require_catalog = __commonJS({
   "../api/_catalog.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -7172,7 +7177,7 @@ var require_catalog = __commonJS({
 // ../api/_orders.js
 var require_orders = __commonJS({
   "../api/_orders.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -7275,7 +7280,7 @@ var require_orders = __commonJS({
 // ../api/_http.js
 var require_http = __commonJS({
   "../api/_http.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -7304,14 +7309,23 @@ var require_http = __commonJS({
     function errorOut2(e) {
       const m = String(e && e.message || e);
       if (e && e.code === "DB_ENV_MISMATCH") return { status: 503, body: { error: "db_env_mismatch" } };
-      if (/fetch failed|ECONN|ETIMEDOUT|timeout|quota|exceeded|too many connections|compute time|Control plane|endpoint is disabled|Couldn't connect|terminating connection/i.test(m)) return { status: 503, body: { error: "db_unavailable" } };
+      if (/fetch failed|ECONN|ETIMEDOUT|timeout|quota|exceeded|too many connections|compute time|Control plane|endpoint is disabled|Couldn't connect|terminating connection|Error connecting to database|Network connection lost|Server error \(HTTP status 5|network error|socket hang up/i.test(m)) return { status: 503, body: { error: "db_unavailable" } };
       return { status: 500, body: { error: "server_error" } };
     }
     __name(errorOut2, "errorOut");
+    async function run2(handler, ctx) {
+      try {
+        return await handler(ctx);
+      } catch (e) {
+        if (e && (e.code === "42P01" || /relation "[^"]+" does not exist/.test(e.message || ""))) return await handler(ctx);
+        throw e;
+      }
+    }
+    __name(run2, "run");
     var vercel = /* @__PURE__ */ __name((handler) => async (req, res) => {
       let out;
       try {
-        out = await handler(ctxFromNode(req));
+        out = await run2(handler, ctxFromNode(req));
       } catch (e) {
         console.error(e);
         out = errorOut2(e);
@@ -7324,14 +7338,14 @@ var require_http = __commonJS({
     var ok = /* @__PURE__ */ __name((body, headers) => ({ status: 200, body: body || { ok: true }, headers }), "ok");
     var err = /* @__PURE__ */ __name((status, error3, extra) => ({ status, body: { error: error3, ...extra || {} } }), "err");
     var clean = /* @__PURE__ */ __name((s, n) => String(s ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, n), "clean");
-    module.exports = { vercel, ok, err, clean, errorOut: errorOut2 };
+    module.exports = { vercel, ok, err, clean, errorOut: errorOut2, run: run2 };
   }
 });
 
 // ../api/data.js
 var require_data = __commonJS({
   "../api/data.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -7968,13 +7982,24 @@ var require_data = __commonJS({
           } catch (e) {
           }
         }
+        let neon = null;
+        if (process.env.NEON_API_KEY && process.env.NEON_PROJECT_ID) {
+          try {
+            const r = await fetch("https://console.neon.tech/api/v2/projects/" + encodeURIComponent(process.env.NEON_PROJECT_ID), { headers: { Authorization: "Bearer " + process.env.NEON_API_KEY, Accept: "application/json" } });
+            const pj = r.ok ? (await r.json()).project : null;
+            if (pj) neon = { computeSeconds: pj.compute_time_seconds ?? null, activeSeconds: pj.active_time_seconds ?? null, storageBytes: pj.synthetic_storage_size ?? null, periodStart: pj.consumption_period_start ?? null, at: (/* @__PURE__ */ new Date()).toISOString() };
+            else neon = { error: "HTTP " + r.status };
+          } catch (e) {
+            neon = { error: "unreachable" };
+          }
+        }
         let images = null;
         try {
           const P = await db.one("SELECT count(*)::int n, coalesce(sum(jsonb_array_length(images)), 0)::int imgs FROM products");
           images = P.imgs;
         } catch (e) {
         }
-        return ok({ db: { bytes: Number(size.b), limit: 1024 * 1024 * 1024 }, counts, repo, images, limits: { repoKB: 1024 * 1024, dbBytes: 1024 * 1024 * 1024 } });
+        return ok({ db: { bytes: Number(size.b), limit: 1024 * 1024 * 1024 }, counts, repo, images, neon, env: db.appEnv(), limits: { repoKB: 1024 * 1024, dbBytes: 1024 * 1024 * 1024, neonComputeHours: 100 } });
       }
       if (a === "backup") {
         const tables = ["products", "variants", "inventory_movements", "customers", "orders", "order_items", "order_history", "returns", "coupons", "reviews", "roles", "audit_logs"];
@@ -8027,7 +8052,7 @@ function cf(handler) {
     };
     let out;
     try {
-      out = await handler(ctx);
+      out = await (0, import_http.run)(handler, ctx);
     } catch (e) {
       console.error(e);
       out = (0, import_http.errorOut)(e);
@@ -8046,7 +8071,7 @@ function cf(handler) {
 var import_http;
 var init_cf = __esm({
   "_cf.js"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8059,7 +8084,7 @@ var init_cf = __esm({
 var import_data, onRequest;
 var init_data = __esm({
   "api/data.js"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8072,7 +8097,7 @@ var init_data = __esm({
 // ../api/gh.js
 var require_gh = __commonJS({
   "../api/gh.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8115,7 +8140,7 @@ var require_gh = __commonJS({
 var import_gh, onRequest2;
 var init_gh = __esm({
   "api/gh.js"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8128,7 +8153,7 @@ var init_gh = __esm({
 // ../api/login.js
 var require_login = __commonJS({
   "../api/login.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8261,7 +8286,7 @@ var require_login = __commonJS({
 var import_login, onRequest3;
 var init_login = __esm({
   "api/login.js"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8274,7 +8299,7 @@ var init_login = __esm({
 // ../api/shop.js
 var require_shop = __commonJS({
   "../api/shop.js"(exports, module) {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8450,7 +8475,7 @@ var require_shop = __commonJS({
 var import_shop, onRequest4;
 var init_shop = __esm({
   "api/shop.js"() {
-    init_functionsRoutes_0_9900254341894743();
+    init_functionsRoutes_0_39321127810135725();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
     init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
     init_performance2();
@@ -8460,10 +8485,10 @@ var init_shop = __esm({
   }
 });
 
-// ../.wrangler/tmp/pages-2jP6lH/functionsRoutes-0.9900254341894743.mjs
+// ../.wrangler/tmp/pages-oLxP5a/functionsRoutes-0.39321127810135725.mjs
 var routes;
-var init_functionsRoutes_0_9900254341894743 = __esm({
-  "../.wrangler/tmp/pages-2jP6lH/functionsRoutes-0.9900254341894743.mjs"() {
+var init_functionsRoutes_0_39321127810135725 = __esm({
+  "../.wrangler/tmp/pages-oLxP5a/functionsRoutes-0.39321127810135725.mjs"() {
     init_data();
     init_gh();
     init_login();
@@ -8501,26 +8526,26 @@ var init_functionsRoutes_0_9900254341894743 = __esm({
   }
 });
 
-// ../.wrangler/tmp/bundle-eTWm0l/middleware-loader.entry.ts
-init_functionsRoutes_0_9900254341894743();
+// ../.wrangler/tmp/bundle-rOXVTN/middleware-loader.entry.ts
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 
-// ../.wrangler/tmp/bundle-eTWm0l/middleware-insertion-facade.js
-init_functionsRoutes_0_9900254341894743();
+// ../.wrangler/tmp/bundle-rOXVTN/middleware-insertion-facade.js
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 
 // ../../tools/node_modules/wrangler/templates/pages-template-worker.ts
-init_functionsRoutes_0_9900254341894743();
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
 
 // ../../tools/node_modules/path-to-regexp/dist.es2015/index.js
-init_functionsRoutes_0_9900254341894743();
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
@@ -8986,7 +9011,7 @@ var cloneResponse = /* @__PURE__ */ __name((response) => (
 ), "cloneResponse");
 
 // ../../tools/node_modules/wrangler/templates/middleware/middleware-ensure-req-body-drained.ts
-init_functionsRoutes_0_9900254341894743();
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
@@ -9008,7 +9033,7 @@ var drainBody = /* @__PURE__ */ __name(async (request, env2, _ctx, middlewareCtx
 var middleware_ensure_req_body_drained_default = drainBody;
 
 // ../../tools/node_modules/wrangler/templates/middleware/middleware-miniflare3-json-error.ts
-init_functionsRoutes_0_9900254341894743();
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
@@ -9040,7 +9065,7 @@ var jsonError = /* @__PURE__ */ __name(async (request, env2, _ctx, middlewareCtx
 }, "jsonError");
 var middleware_miniflare3_json_error_default = jsonError;
 
-// ../.wrangler/tmp/bundle-eTWm0l/middleware-insertion-facade.js
+// ../.wrangler/tmp/bundle-rOXVTN/middleware-insertion-facade.js
 var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
   middleware_ensure_req_body_drained_default,
   middleware_miniflare3_json_error_default
@@ -9048,7 +9073,7 @@ var __INTERNAL_WRANGLER_MIDDLEWARE__ = [
 var middleware_insertion_facade_default = pages_template_worker_default;
 
 // ../../tools/node_modules/wrangler/templates/middleware/common.ts
-init_functionsRoutes_0_9900254341894743();
+init_functionsRoutes_0_39321127810135725();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_process();
 init_virtual_unenv_global_polyfill_cloudflare_unenv_preset_node_console();
 init_performance2();
@@ -9076,7 +9101,7 @@ function __facade_invoke__(request, env2, ctx, dispatch, finalMiddleware) {
 }
 __name(__facade_invoke__, "__facade_invoke__");
 
-// ../.wrangler/tmp/bundle-eTWm0l/middleware-loader.entry.ts
+// ../.wrangler/tmp/bundle-rOXVTN/middleware-loader.entry.ts
 var __Facade_ScheduledController__ = class ___Facade_ScheduledController__ {
   constructor(scheduledTime, cron, noRetry) {
     this.scheduledTime = scheduledTime;
@@ -9195,4 +9220,4 @@ export {
      *)
   *)
 */
-//# sourceMappingURL=functionsWorker-0.7989174707675133.mjs.map
+//# sourceMappingURL=functionsWorker-0.7544515104486265.mjs.map
