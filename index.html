@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شام فاشون | عبايات وفساتين تراث سيناوي وفلسطيني</title>
+<meta name="description" content="عبايات وفساتين وبشوت تراث سيناوي وفلسطيني بتطريز يدوي. شحن لكل محافظات مصر والدفع عند الاستلام.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="شام فاشون">
+<meta property="og:title" content="شام فاشون — تراث نحبه… وأناقة تليق بكِ">
+<meta property="og:description" content="عبايات وفساتين تراث سيناوي وفلسطيني بتطريز يدوي. اطلبي أونلاين والدفع عند الاستلام.">
+<meta property="og:image" content="/images/og-cover.jpg">
+<meta property="og:locale" content="ar_EG">
+<meta name="theme-color" content="#093d66">
+<link rel="icon" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="announce" aria-live="polite"><div class="announce-track" id="announce"></div></div>
+
+<header class="header" id="header">
+  <div class="wrap header-in">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="القائمة">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <a href="#/" class="logo" aria-label="شام فاشون — الرئيسية"><img src="/images/logo-navy.png" alt="شام فاشون" width="170" height="64"></a>
+    <nav class="nav" id="nav"></nav>
+    <div class="header-icons">
+      <button class="icon-btn" id="searchBtn" aria-label="بحث"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></button>
+      <button class="icon-btn" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M5.5 8h13l-1 11.2a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8L5.5 8Z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></svg><span class="badge" id="cartCount">0</span></button>
+    </div>
+  </div>
+  <div class="search-bar" id="searchBar" hidden>
+    <div class="wrap"><input type="search" id="searchInput" placeholder="ابحثي باسم الموديل أو الكود…" aria-label="بحث"></div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu" hidden>
+  <div class="mm-head"><img src="/images/logo-navy.png" alt="شام فاشون" height="44"><button class="icon-btn" data-close-menu aria-label="إغلاق">✕</button></div>
+  <nav id="mobileNav"></nav>
+</div>
+
+<main id="view"></main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="f-brand">
+      <img src="/images/logo-mark.png" alt="" width="90">
+      <p>تراث نحبه… وأناقة تليق بكِ. عبايات وفساتين بتطريز يدوي سيناوي وفلسطيني.</p>
+      <div class="f-social">
+        <a id="fbLink" target="_blank" rel="noopener" aria-label="فيسبوك"><svg viewBox="0 0 24 24"><path d="M14 8h2.5V4.5H14c-2.5 0-4 1.6-4 4V11H7.5v3.5H10V21h3.5v-6.5H16l.5-3.5h-3V8.8c0-.5.2-.8.5-.8Z"/></svg></a>
+        <a id="igLink" target="_blank" rel="noopener" aria-label="إنستجرام"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>
+        <a id="waLink" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9 8.5c.3 2.6 2 4.7 4.8 6l1.4-1.5 1.8.9c-.4 1.1-1.5 1.8-2.6 1.6-3.4-.6-6.3-3.6-6.8-6.9-.1-1 .5-2 1.5-2.4l.9 1.8L9 8.5Z"/></svg></a>
+      </div>
+    </div>
+    <div><h4>تسوقي</h4><ul id="footShop"></ul></div>
+    <div><h4>المساعدة</h4><ul>
+      <li><a href="#/info">الشحن والدفع</a></li>
+      <li><a href="#/info">الاستبدال والاسترجاع</a></li>
+      <li><a id="footWa" target="_blank" rel="noopener">كلمينا على الواتساب</a></li>
+    </ul></div>
+    <div><h4>تواصلي معانا</h4><ul>
+      <li id="footPhone"></li>
+      <li id="footMail"></li>
+      <li>قطاعي · جملة · تصدير</li>
+    </ul></div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <span id="year"></span> شام فاشون</span>
+    <span class="pay-tags" id="payTags"></span>
+  </div>
+</footer>
+
+<a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="كلمينا على الواتساب"><svg viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6Zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7 0-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.1 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4Z"/></svg></a>
+<button class="to-top" id="toTop" aria-label="لفوق"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+
+<!-- السلة -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="السلة" hidden>
+  <div class="drawer-head">
+    <h3 id="drawerTitle">السلة</h3>
+    <button class="icon-btn" id="drawerClose" aria-label="إغلاق">✕</button>
+  </div>
+  <div class="drawer-body" id="cartView">
+    <div id="cartItems"></div>
+    <div class="cart-empty" id="cartEmpty">
+      <p>السلة فاضية لسه.</p>
+      <a href="#/c/all" class="btn btn-dark" data-close-drawer>تسوقي التشكيلة</a>
+    </div>
+  </div>
+  <form class="drawer-body" id="checkoutView" hidden novalidate>
+    <p class="muted small">مش محتاجة حساب. هنكلمك على الواتساب نأكد الطلب ومصاريف الشحن.</p>
+    <div class="field"><label for="cName">الاسم</label><input id="cName" autocomplete="name"></div>
+    <div class="field"><label for="cPhone">رقم الموبايل</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label for="cGov">المحافظة</label><select id="cGov"></select></div>
+    <div class="field"><label for="cAddr">العنوان بالتفصيل</label><textarea id="cAddr" rows="2" autocomplete="street-address"></textarea></div>
+    <div class="field"><label for="cPay">طريقة الدفع</label><select id="cPay"></select></div>
+    <div class="field"><label for="cNotes">ملاحظات (اختياري)</label><textarea id="cNotes" rows="2" placeholder="الطول والوزن، أو أي تفاصيل"></textarea></div>
+    <p class="err" id="cErr" hidden></p>
+  </form>
+  <div class="drawer-foot" id="drawerFoot">
+    <div class="total-row"><span>الإجمالي</span><b id="cartTotal">0</b></div>
+    <p class="muted small">+ مصاريف الشحن حسب المحافظة</p>
+    <button class="btn btn-dark btn-block" id="toCheckout">إتمام الطلب</button>
+    <button class="btn btn-copper btn-block" id="sendOrder" hidden>ابعتي الطلب على الواتساب</button>
+    <button class="btn-link" id="backToCart" hidden>رجوع للسلة</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/config.js"></script>
+<script src="/products.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
