@@ -543,18 +543,33 @@ function shamBoot() {
     // مفتاح ثابت للمحاولة دي: لو الزرار اتداس مرتين أو النت قطع وعادت، الطلب بيتسجل مرة واحدة بس
     const sig = JSON.stringify([cart, v("#cPhone")]); let idem;
     try { const k = JSON.parse(sessionStorage.getItem("sham_idem") || "{}"); idem = k.sig === sig ? k.id : (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); sessionStorage.setItem("sham_idem", JSON.stringify({ sig, id: idem })); } catch (e) { idem = Date.now().toString(36); }
-    try {
-      const r = await fetch("/api/shop?a=order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        idem, utm: location.search.slice(0, 200), ref: document.referrer.slice(0, 200),
-        items: cart.map((l) => ({ id: l.id, color: l.color, size: /^سن /.test(l.size) ? "" : l.size, age: /^سن /.test(l.size) ? l.size.slice(3) : "", qty: l.qty })), coupon: coupon && coupon.code, src: SRC,
-        customer: { name: v("#cName"), phone: v("#cPhone").replace(/[\s-]/g, ""), gov: v("#cGov"), city: $("#cCity").value, addr: v("#cAddr"), pay: v("#cPay"), notes: v("#cNotes") } }) });
-      if (r.ok) { res = await r.json(); num = res.id; }
-      else if (r.status === 409 || r.status === 400 || r.status === 429) {
+    // نتيجة التسجيل: ok = اتسجل برقم، whatsapp = الموقع لسه على الطلب بالواتساب بس (قرار إداري)، fail = مشكلة اتصال/قاعدة بيانات
+    let outcome = "fail";
+    const payload = JSON.stringify({
+      idem, utm: location.search.slice(0, 200), ref: document.referrer.slice(0, 200),
+      items: cart.map((l) => ({ id: l.id, color: l.color, size: /^سن /.test(l.size) ? "" : l.size, age: /^سن /.test(l.size) ? l.size.slice(3) : "", qty: l.qty })), coupon: coupon && coupon.code, src: SRC,
+      customer: { name: v("#cName"), phone: v("#cPhone").replace(/[\s-]/g, ""), gov: v("#cGov"), city: $("#cCity").value, addr: v("#cAddr"), pay: v("#cPay"), notes: v("#cNotes") } });
+    for (let attempt = 0; attempt < 2 && outcome === "fail"; attempt++) { // إعادة محاولة واحدة تلقائية بنفس المفتاح = مفيش تكرار
+      try {
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 15000);
+        const r = await fetch("/api/shop?a=order", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, signal: ctl.signal });
+        clearTimeout(to);
         const d = await r.json().catch(() => ({}));
-        btn.disabled = false; btn.textContent = "ابعتي الطلب على الواتساب";
-        return err(d.error === "out_of_stock" || d.error === "sold_out" ? "للأسف " + (d.product || "قطعة في السلة") + " خلصت. شيليها أو غيّري المقاس/اللون، والسلة محفوظة." : d.error === "coupon_exhausted" ? "الكوبون خلص. شيليه وجربي تاني." : r.status === 429 ? "محاولات كتير، استني دقايق وجربي تاني." : "راجعي البيانات وجربي تاني.");
-      }
-    } catch (e) {}
+        if (r.ok && d.id) { res = d; num = d.id; outcome = "ok"; }
+        else if (r.status === 503 && d.error === "orders_disabled") outcome = "whatsapp";
+        else if ([400, 409, 429].includes(r.status)) {
+          btn.disabled = false; btn.textContent = "ابعتي الطلب على الواتساب";
+          return err(d.error === "out_of_stock" || d.error === "sold_out" ? "للأسف " + (d.product || "قطعة في السلة") + " خلصت. شيليها أو غيّري المقاس/اللون، والسلة محفوظة." : d.error === "coupon_exhausted" ? "الكوبون خلص. شيليه وجربي تاني." : r.status === 429 ? "محاولات كتير، استني دقايق وجربي تاني." : "راجعي البيانات وجربي تاني.");
+        }
+      } catch (e) {}
+      if (outcome === "fail" && attempt === 0) await new Promise((ok) => setTimeout(ok, 1500));
+    }
+    if (outcome === "fail") { // مانقدرش نأكد إن الطلب اتسجل: السلة بتفضل، وإعادة المحاولة بنفس المفتاح آمنة
+      btn.disabled = false; btn.textContent = "جربي تسجيل الطلب تاني";
+      err("مقدرناش نسجل طلبك دلوقتي بسبب مشكلة في الاتصال. السلة وبياناتك محفوظة، وتقدري تجربي تاني بأمان، الطلب مش هيتكرر.");
+      $("#cErr").insertAdjacentHTML("beforeend", '<br><a class="btn-link" target="_blank" rel="noopener" href="' + waUrl("(طلب ماتسجلش على الموقع بسبب مشكلة اتصال)\n" + msg) + '">أو ابعتي الطلب على الواتساب</a>');
+      return;
+    }
     if (num) try { sessionStorage.removeItem("sham_idem"); } catch (e) {}
     btn.disabled = false; btn.textContent = "ابعتي الطلب على الواتساب";
     let full = msg;
@@ -564,7 +579,7 @@ function shamBoot() {
       else if (res.shipping != null) full = full.replace(/الإجمالي: .*/, "الإجمالي: " + money(res.total) + (hasAsk() ? " + موديلات سعرها يتأكد" : "") + " شامل الشحن");
     }
     const link = waUrl(full);
-    $("#doneNum").textContent = num ? "رقم طلبك #" + num : "";
+    $("#doneNum").textContent = num ? "رقم طلبك #" + num : "الطلب هيتأكد معاكي على الواتساب";
     $("#doneWa").href = link;
     $("#cartView").hidden = true; $("#checkoutView").hidden = true; $("#doneView").hidden = false; $("#drawerFoot").style.display = "none";
     $("#drawerTitle").textContent = "خلاص تقريباً!";

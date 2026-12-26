@@ -1,0 +1,70 @@
+# نسخة احتياطية مستقلة لقاعدة البيانات (Neon) — يومي، وبيتحفظ كأسبوعي يوم الجمعة وكشهري أول كل شهر.
+# كل نسخة: pg_dump ← استرجاع تجريبي في Postgres مؤقت + مقارنة أعداد الجداول ← تشفير AES-256 ← حفظ كـ artifact خاص بالمستودع.
+# الأسرار المطلوبة في GitHub (Settings ← Secrets ← Actions): NEON_BACKUP_URL (رابط قاعدة الإنتاج، يُفضّل مستخدم قراءة فقط)، BACKUP_PASSPHRASE.
+name: db-backup
+on:
+  schedule:
+    - cron: "17 1 * * *"   # 03:17 بتوقيت القاهرة
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: db-backup
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: restoretest
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - name: Check secrets
+        env:
+          DB: ${{ secrets.NEON_BACKUP_URL }}
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$PASS" ]; then echo "::error::NEON_BACKUP_URL or BACKUP_PASSPHRASE missing"; exit 1; fi
+      - name: Dump
+        env:
+          DB: ${{ secrets.NEON_BACKUP_URL }}
+        run: |
+          docker run --rm --network host postgres:17 pg_dump "$DB" --no-owner --no-privileges -Fc > db.dump
+          ls -la db.dump
+      - name: Restore test and verify counts
+        env:
+          DB: ${{ secrets.NEON_BACKUP_URL }}
+        run: |
+          set -e
+          T="postgresql://postgres:restoretest@localhost:5432/postgres"
+          docker run --rm --network host -v "$PWD":/w postgres:17 pg_restore --no-owner --no-privileges -d "$T" /w/db.dump
+          Q="SELECT string_agg(t || '=' || n, ' ' ORDER BY t) FROM (SELECT 'products' t, count(*) n FROM products UNION ALL SELECT 'variants', count(*) FROM variants UNION ALL SELECT 'orders', count(*) FROM orders UNION ALL SELECT 'order_items', count(*) FROM order_items UNION ALL SELECT 'customers', count(*) FROM customers UNION ALL SELECT 'movements', count(*) FROM inventory_movements UNION ALL SELECT 'returns', count(*) FROM returns) x"
+          SRC=$(docker run --rm --network host postgres:17 psql "$DB" -tAc "$Q")
+          DST=$(docker run --rm --network host postgres:17 psql "$T" -tAc "$Q")
+          echo "source:   $SRC"; echo "restored: $DST"
+          if [ "$SRC" != "$DST" ]; then echo "::error::restore verification failed"; exit 1; fi
+          echo "### ✅ Backup restored and verified: $DST" >> "$GITHUB_STEP_SUMMARY"
+      - name: Encrypt
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in db.dump -out "sham-db-$(date -u +%F).dump.enc" -pass env:PASS
+          sha256sum sham-db-*.dump.enc > SHA256SUMS.txt
+          rm -f db.dump
+      - name: Tier
+        id: tier
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then echo "name=monthly" >> "$GITHUB_OUTPUT"; echo "days=400" >> "$GITHUB_OUTPUT";
+          elif [ "$(date -u +%u)" = "5" ]; then echo "name=weekly" >> "$GITHUB_OUTPUT"; echo "days=90" >> "$GITHUB_OUTPUT";
+          else echo "name=daily" >> "$GITHUB_OUTPUT"; echo "days=14" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sham-db-${{ steps.tier.outputs.name }}-${{ github.run_number }}
+          path: |
+            sham-db-*.dump.enc
+            SHA256SUMS.txt
+          retention-days: ${{ steps.tier.outputs.days }}
+          if-no-files-found: error

@@ -1,8 +1,9 @@
 // SHAM FASHION — operational database schema (PostgreSQL / Neon)
 // كل أمر لوحده عشان Neon HTTP بينفذ أمر واحد في المرة. الترحيل آمن يتكرر (IF NOT EXISTS / OR REPLACE).
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const STATEMENTS = [
+  `CREATE EXTENSION IF NOT EXISTS pgcrypto`,
   `CREATE TABLE IF NOT EXISTS meta (key text PRIMARY KEY, value jsonb NOT NULL)`,
   `CREATE SEQUENCE IF NOT EXISTS order_seq START 1001`,
 
@@ -51,6 +52,12 @@ const STATEMENTS = [
   `ALTER TABLE coupons ADD COLUMN IF NOT EXISTS once_per_customer boolean NOT NULL DEFAULT false`,
   `ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS phone text`,
   `ALTER TABLE customers ADD COLUMN IF NOT EXISTS emails jsonb NOT NULL DEFAULT '[]'`,
+
+  // v3: الجلسات بقت متخزنة كـ hash والباسوردات bcrypt — أي جلسة/باسورد بالشكل القديم بيتلغي
+  `DELETE FROM sessions WHERE length(sid) <> 64`,
+  `UPDATE admin_users SET active = false WHERE pw IS NOT NULL AND coalesce(pw->>'alg', '') <> 'bcrypt'`,
+  `DELETE FROM meta WHERE key = 'owner_pw' AND coalesce(value->>'alg', '') <> 'bcrypt'`,
+  `CREATE INDEX IF NOT EXISTS login_attempts_email ON login_attempts(email, at DESC)`,
 
   // ---------- atomic order placement ----------
   // بيحجز المخزون المتابع جوه نفس العملية: لو طلبين جم على آخر قطعة، التاني بيترفض ومفيش حاجة بتتسجل.

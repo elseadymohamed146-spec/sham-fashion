@@ -11,6 +11,7 @@ async function handler(ctx) {
   if (!a && m === "POST") {
     const email = clean(b.email, 120).toLowerCase();
     if (db.has() && !(await db.rate("login:" + ctx.ip, 10, 600))) return err(429, "too_many");
+    if (await A.accountLocked(email)) { if (db.has()) await db.q("INSERT INTO login_attempts(email, ip, ok) VALUES ($1, $2, false)", [email, ctx.ip]); return err(429, "too_many"); }
     const user = await A.verify(email, b.password);
     if (db.has()) await db.q("INSERT INTO login_attempts(email, ip, ok) VALUES ($1, $2, $3)", [email, ctx.ip, !!user]);
     if (!user) { await new Promise((r) => setTimeout(r, 1200)); return err(401, "wrong"); }
@@ -23,7 +24,7 @@ async function handler(ctx) {
   if (!me) return err(401, "login");
   const actor = me.user.email;
 
-  if (!a && m === "GET") return ok({ user: me.user, sid: me.sid, db: db.has(), github: !!process.env.GITHUB_TOKEN, branch: process.env.VERCEL_GIT_COMMIT_REF || "main", modules: A.MODULES, actions: A.ACTIONS });
+  if (!a && m === "GET") return ok({ user: me.user, sid: me.sid, db: db.has(), github: !!process.env.GITHUB_TOKEN, branch: process.env.VERCEL_GIT_COMMIT_REF || process.env.CF_PAGES_BRANCH || "main", env: db.appEnv(), modules: A.MODULES, actions: A.ACTIONS });
   if (!a && m === "DELETE") {
     if (me.sid) await db.q("DELETE FROM sessions WHERE sid = $1", [me.sid]);
     if (db.has()) await db.audit(actor, "logout", "session", null, null, null, ctx.ip);
@@ -33,10 +34,10 @@ async function handler(ctx) {
 
   if (a === "password" && m === "POST") {
     const nw = String(b.next || "");
-    if (nw.length < 10) return err(400, "short");
+    const prob = A.pwProblem(nw, actor); if (prob) return err(400, prob);
     if (!(await A.verify(actor, b.current))) return err(401, "wrong");
-    if (A.isOwner(me)) await db.q("INSERT INTO meta(key, value) VALUES ('owner_pw', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [A.hashPw(nw)]);
-    else await db.q("UPDATE admin_users SET pw = $2 WHERE email = $1", [actor, A.hashPw(nw)]);
+    if (A.isOwner(me)) await db.q("INSERT INTO meta(key, value) VALUES ('owner_pw', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [await A.hashPw(nw)]);
+    else await db.q("UPDATE admin_users SET pw = $2 WHERE email = $1", [actor, await A.hashPw(nw)]);
     await db.q("DELETE FROM sessions WHERE email = $1 AND sid <> $2", [actor, me.sid || ""]);
     await db.audit(actor, "password_change", "user", actor, null, null, ctx.ip);
     return ok();
@@ -78,11 +79,10 @@ async function handler(ctx) {
     if (!role) return err(400, "role");
     const extra = (Array.isArray(b.extra_perms) ? b.extra_perms : []).filter((p) => /^[a-z]+:[a-z]+$/.test(p));
     const old = await db.one("SELECT email, role, extra_perms, active FROM admin_users WHERE email = $1", [email]);
-    if (!old && String(b.password || "").length < 10) return err(400, "short");
-    if (b.password && String(b.password).length < 10) return err(400, "short");
+    if (!old || b.password) { const prob = A.pwProblem(b.password, email); if (prob) return err(400, prob); }
     if (old) await db.q("UPDATE admin_users SET name = $2, role = $3, extra_perms = $4, active = $5" + (b.password ? ", pw = $6" : "") + " WHERE email = $1",
-      [email, clean(b.name, 60), role.id, extra, b.active !== false].concat(b.password ? [A.hashPw(b.password)] : []));
-    else await db.q("INSERT INTO admin_users(email, name, role, extra_perms, active, pw) VALUES ($1,$2,$3,$4,$5,$6)", [email, clean(b.name, 60), role.id, extra, b.active !== false, A.hashPw(b.password)]);
+      [email, clean(b.name, 60), role.id, extra, b.active !== false].concat(b.password ? [await A.hashPw(b.password)] : []));
+    else await db.q("INSERT INTO admin_users(email, name, role, extra_perms, active, pw) VALUES ($1,$2,$3,$4,$5,$6)", [email, clean(b.name, 60), role.id, extra, b.active !== false, await A.hashPw(b.password)]);
     if (b.active === false || b.password) await db.q("DELETE FROM sessions WHERE email = $1", [email]);
     await db.audit(actor, old ? "user_update" : "user_create", "user", email, old, { role: role.id, extra_perms: extra, active: b.active !== false }, ctx.ip);
     return ok();

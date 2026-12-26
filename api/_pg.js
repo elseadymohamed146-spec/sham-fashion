@@ -2,11 +2,18 @@
 const { STATEMENTS, SCHEMA_VERSION, ROLES } = require("../db/schema");
 let client = null, ready = null;
 
-const has = () => !!(global.__PGLITE__ || process.env.DATABASE_URL);
+const env = (k) => (globalThis.process && process.env ? process.env[k] : undefined);
+const has = () => !!(globalThis.__PGLITE__ || env("DATABASE_URL"));
+// بيئة التشغيل: production / preview / development — قاعدة بيانات كل بيئة منفصلة، وفيه حارس بيمنع الخلط
+function appEnv() {
+  const e = env("APP_ENV") || env("VERCEL_ENV") || (env("CF_PAGES_BRANCH") ? (env("CF_PAGES_BRANCH") === "main" ? "production" : "preview") : "development");
+  return e === "production" ? "production" : e === "preview" ? "preview" : "development";
+}
 function getClient() {
-  if (global.__PGLITE__) return { query: (t, p) => global.__PGLITE__.query(t, p).then((r) => r.rows) };
-  const { neon } = require("@neondatabase/serverless");
-  const sql = neon(process.env.DATABASE_URL);
+  if (globalThis.__PGLITE__) return { query: (t, p) => globalThis.__PGLITE__.query(t, p).then((r) => r.rows) };
+  const { neon, neonConfig } = require("@neondatabase/serverless");
+  if (env("NEON_LOCAL_PROXY")) neonConfig.fetchEndpoint = () => env("NEON_LOCAL_PROXY"); // للاختبار المحلي بس
+  const sql = neon(env("DATABASE_URL"));
   return { query: (t, p) => sql.query(t, p) };
 }
 async function q(text, params = []) {
@@ -20,10 +27,14 @@ async function ensure() {
   if (!ready) ready = (async () => {
     let v = 0;
     try { const r = await one("SELECT value FROM meta WHERE key = 'schema_version'"); v = r ? Number(r.value) : 0; } catch (e) {}
-    if (v >= SCHEMA_VERSION) return;
+    // حارس فصل البيئات: القاعدة بتتعلّم ببيئتها أول مرة، ولو نسخة تجربة اتوصلت بقاعدة الإنتاج (أو العكس) بترفض تشتغل
+    let tag = null; try { tag = await one("SELECT value FROM meta WHERE key = 'db_env'"); } catch (e) {}
+    if (tag && tag.value !== appEnv()) throw Object.assign(new Error("DB_ENV_MISMATCH: database is '" + tag.value + "' but this deployment is '" + appEnv() + "'"), { code: "DB_ENV_MISMATCH" });
+    if (v >= SCHEMA_VERSION && tag) return;
     for (const s of STATEMENTS) await q(s);
     for (const r of ROLES) await q("INSERT INTO roles(id, name, perms, builtin) VALUES ($1, $2, $3, true) ON CONFLICT (id) DO UPDATE SET name = excluded.name, perms = excluded.perms", [r.id, r.name, r.perms]);
     await q("INSERT INTO meta(key, value) VALUES ('schema_version', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [SCHEMA_VERSION]);
+    await q("INSERT INTO meta(key, value) VALUES ('db_env', $1) ON CONFLICT (key) DO NOTHING", [JSON.stringify(appEnv())]);
   })().catch((e) => { ready = null; throw e; });
   return ready;
 }
@@ -39,4 +50,4 @@ async function audit(actor, action, entity, entityId, before, after, ip) {
 }
 const num = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
 
-module.exports = { has, q, one, ensure, rate, audit, num };
+module.exports = { has, q, one, ensure, rate, audit, num, appEnv, env, _reset: () => { ready = null; } };

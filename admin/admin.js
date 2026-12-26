@@ -716,29 +716,29 @@ ed$("edDelete").onclick = async () => { const p = P.find((x) => x.id === ed.id);
 ed$("edDup").onclick = async () => { try { const r = await DP("product_dup", { id: ed.id }); $("#editor").hidden = true; await loadProducts(); toast("اتعمل نسخة مخفية"); openEditor(r.id); } catch (e) { toast(errMsg(e), true); } };
 
 /* ---- 51-inventory.js ---- */
-let IF = { q: "", filter: "" }, INV = [];
+let IF = { q: "", filter: "", offset: 0 }, INV = [], INVT = 0, INVS = {};
 const MOVE = { opening: "رصيد افتتاحي", add: "إضافة مخزون", reserve: "حجز لطلب", release: "فك حجز", sale: "بيع (اتشحن)", return: "مرتجع رجع للمخزون", damage: "تالف", damage_return: "مرتجع تالف", count: "تسوية جرد", cancel_return: "رجع بعد إلغاء" };
 VIEWS.inventory = async function () {
   const hp = hashParams(); if (hp.get("filter")) { IF.filter = hp.get("filter"); history.replaceState(null, "", "#inventory"); }
-  try { INV = (await D("inventory")).variants; } catch (e) { $("#view").innerHTML = '<div class="alert">' + esc(errMsg(e)) + "</div>"; return; }
+  try { const d = await D("inventory", { q: IF.q, filter: IF.filter, offset: IF.offset, limit: 300 }); INV = d.variants; INVT = d.total; INVS = d.summary; } catch (e) { $("#view").innerHTML = '<div class="alert">' + esc(errMsg(e)) + "</div>"; return; }
   if (tab === "inventory") drawInv();
 };
 function drawInv() {
   const ed = can("inventory:edit");
-  const list = INV.filter((v) => (!IF.q || norm(v.name + " " + v.code + " " + v.sku + " " + v.color + " " + v.size).includes(norm(IF.q))) &&
-    (!IF.filter || ({ tracked: v.tracked, untracked: !v.tracked, low: v.tracked && v.available > 0 && v.available <= v.min, out: v.tracked && v.available <= 0, reserved: v.reserved > 0 })[IF.filter]));
-  const tr = INV.filter((v) => v.tracked);
+  const list = INV, s = INVS;
   $("#view").innerHTML = '<div class="page-head"><h1>المخزون والمقاسات</h1><div class="acts"><button class="btn btn-light" id="mvLog">سجل الحركات</button><button class="btn btn-light" id="invExp">تصدير CSV</button>' + (ed ? '<button class="btn btn-light" id="invSync">تحديث الألوان×المقاسات من المنتجات</button>' : "") + "</div></div>" +
     '<div class="alert blue">كل لون × مقاس ليه SKU ثابت. المخزون مش متابَع لحد ما تدخل الجرد الافتتاحي، وساعتها بس الموقع بيمنع البيع لما يخلص. الحجز بيتعمل مع الطلب، والخصم لما يتسلم لشركة الشحن، والإلغاء بيرجّع الحجز.</div>' +
-    '<div class="kpis"><div class="kpi"><span>ألوان×مقاسات</span><b>' + INV.length + '</b></div><div class="kpi" style="--c:#237a46"><span>متابَعة</span><b>' + tr.length + '</b></div><div class="kpi" style="--c:#093d66"><span>قطع متاحة</span><b>' + tr.reduce((s, v) => s + Math.max(0, v.available), 0) + '</b></div><div class="kpi" style="--c:#a8650f"><span>محجوزة لطلبات</span><b>' + tr.reduce((s, v) => s + v.reserved, 0) + '</b></div><div class="kpi" style="--c:#b03a2e"><span>خلصت</span><b>' + tr.filter((v) => v.available <= 0).length + "</b></div></div>" +
+    '<div class="kpis"><div class="kpi"><span>ألوان×مقاسات</span><b>' + s.all_n + '</b></div><div class="kpi" style="--c:#237a46"><span>متابَعة (اتجردت)</span><b>' + s.tracked + '</b></div><div class="kpi" style="--c:#093d66"><span>قطع متاحة</span><b>' + s.avail + '</b></div><div class="kpi" style="--c:#a8650f"><span>محجوزة لطلبات</span><b>' + s.reserved + '</b></div><div class="kpi" style="--c:#b03a2e"><span>خلصت</span><b>' + s.out + "</b></div></div>" +
     '<div class="toolbar"><input id="iq" placeholder="بحث بالموديل أو الكود أو SKU أو اللون" value="' + esc(IF.q) + '"><select id="if"><option value="">الكل</option>' + [["tracked", "متابَع"], ["untracked", "مش متابَع"], ["low", "قرب يخلص"], ["out", "خلص"], ["reserved", "عليه حجز"]].map(([v, l]) => '<option value="' + v + '"' + (IF.filter === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>الموديل</th><th>اللون</th><th>المقاس</th><th>SKU</th><th>متابَع</th><th class="num">الرصيد</th><th class="num">محجوز</th><th class="num">متاح</th><th class="num">حد أدنى</th><th class="num">سعر خاص</th><th></th></tr></thead><tbody>' +
-    list.slice(0, 400).map((v) => '<tr><td><b>' + esc(v.name || v.productId) + "</b>" + (v.code ? ' <span class="muted">' + esc(v.code) + "</span>" : "") + "</td><td>" + esc(v.color || "—") + "</td><td>" + esc(v.size || "—") + '</td><td class="ltr muted" style="font-size:12px">' + esc(v.sku) + '</td><td><input type="checkbox" data-tr="' + esc(v.sku) + '"' + (v.tracked ? " checked" : "") + (ed ? "" : " disabled") + ' style="width:auto"></td>' +
+    list.map((v) => '<tr><td><b>' + esc(v.name || v.productId) + "</b>" + (v.code ? ' <span class="muted">' + esc(v.code) + "</span>" : "") + "</td><td>" + esc(v.color || "—") + "</td><td>" + esc(v.size || "—") + '</td><td class="ltr muted" style="font-size:12px">' + esc(v.sku) + '</td><td><input type="checkbox" data-tr="' + esc(v.sku) + '"' + (v.tracked ? " checked" : "") + (ed ? "" : " disabled") + ' style="width:auto"></td>' +
       '<td class="num">' + (v.tracked ? v.onHand : "—") + '</td><td class="num">' + (v.reserved || "") + '</td><td class="num"><b style="color:' + (!v.tracked ? "#999" : v.available <= 0 ? "#b03a2e" : v.available <= v.min ? "#a8650f" : "#237a46") + '">' + (v.tracked ? v.available : "—") + '</b></td><td class="num">' + (ed ? '<input type="number" min="0" data-min="' + esc(v.sku) + '" value="' + v.min + '" style="width:70px">' : v.min) + '</td><td class="num">' + (ed ? '<input type="number" min="0" data-vp="' + esc(v.sku) + '" value="' + (v.price ?? "") + '" placeholder="سعر المنتج" style="width:100px">' : money(v.price)) + "</td>" +
       '<td style="white-space:nowrap">' + (ed ? '<button class="btn btn-light" data-mv="' + esc(v.sku) + '">حركة</button> ' : "") + '<button class="icon" style="display:inline-grid" data-log="' + esc(v.sku) + '" title="السجل">☰</button></td></tr>').join("") +
-    (list.length > 400 ? '<tr><td colspan="11" class="muted">ظاهر أول 400 — استخدم البحث.</td></tr>' : "") + (list.length ? "" : '<tr><td colspan="11" class="muted" style="text-align:center;padding:30px">مفيش نتايج.</td></tr>') + "</tbody></table></div>";
-  let t; $("#iq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { IF.q = e.target.value.trim(); drawInv(); const el = $("#iq"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }, 250); };
-  $("#if").onchange = (e) => { IF.filter = e.target.value; drawInv(); };
+    (list.length ? "" : '<tr><td colspan="11" class="muted" style="text-align:center;padding:30px">مفيش نتايج.</td></tr>') + "</tbody></table></div>" +
+    '<div class="pager">' + (IF.offset > 0 ? '<button class="btn btn-light" id="ivPrev">السابق</button>' : "") + '<span class="muted">' + (INVT ? IF.offset + 1 + "–" + Math.min(IF.offset + 300, INVT) + " من " + INVT : "") + "</span>" + (IF.offset + 300 < INVT ? '<button class="btn btn-light" id="ivNext">التالي</button>' : "") + "</div>";
+  let t; $("#iq").oninput = (e) => { clearTimeout(t); t = setTimeout(async () => { IF.q = e.target.value.trim(); IF.offset = 0; await VIEWS.inventory(); const el = $("#iq"); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 350); };
+  $("#if").onchange = (e) => { IF.filter = e.target.value; IF.offset = 0; VIEWS.inventory(); };
+  if ($("#ivPrev")) $("#ivPrev").onclick = () => { IF.offset -= 300; VIEWS.inventory(); }; if ($("#ivNext")) $("#ivNext").onclick = () => { IF.offset += 300; VIEWS.inventory(); };
   const save = async (sku, patch) => { try { await DP("variant", { sku, ...patch }); Object.assign(INV.find((x) => x.sku === sku), patch); toast("اتحفظ"); } catch (e) { toast(errMsg(e), true); } };
   $$("[data-tr]").forEach((c) => (c.onchange = () => save(c.dataset.tr, { tracked: c.checked }).then(drawInv)));
   $$("[data-min]").forEach((c) => (c.onchange = () => save(c.dataset.min, { min: c.value })));
@@ -746,7 +746,7 @@ function drawInv() {
   $$("[data-mv]").forEach((b) => (b.onclick = () => moveDlg(INV.find((x) => x.sku === b.dataset.mv))));
   $$("[data-log]").forEach((b) => (b.onclick = () => movesDlg(b.dataset.log)));
   $("#mvLog").onclick = () => movesDlg("");
-  $("#invExp").onclick = () => csvDownload("sham-inventory", [["SKU", "product_id", "الموديل", "الكود", "اللون", "المقاس", "متابَع", "الرصيد", "محجوز", "متاح", "حد أدنى", "سعر خاص", "باركود", "مرجع خارجي"]].concat(INV.map((v) => [v.sku, v.productId, v.name, v.code, v.color, v.size, v.tracked ? 1 : 0, v.onHand, v.reserved, v.available, v.min, v.price ?? "", v.barcode || "", v.externalRef || ""])));
+  $("#invExp").onclick = async () => { let all = [], off = 0, tot = 1; while (off < tot) { const d = await D("inventory", { limit: 1000, offset: off }); all = all.concat(d.variants); tot = d.total; off += 1000; } csvDownload("sham-inventory", [["SKU", "product_id", "الموديل", "الكود", "اللون", "المقاس", "متابَع", "الرصيد", "محجوز", "متاح", "حد أدنى", "سعر خاص", "باركود", "مرجع خارجي"]].concat(all.map((v) => [v.sku, v.productId, v.name, v.code, v.color, v.size, v.tracked ? 1 : 0, v.onHand, v.reserved, v.available, v.min, v.price ?? "", v.barcode || "", v.externalRef || ""]))); };
   if ($("#invSync")) $("#invSync").onclick = async () => { try { const r = await DP("sync_variants", {}); toast("اتحدّث: " + r.count + " لون×مقاس"); VIEWS.inventory(); } catch (e) { toast(errMsg(e), true); } };
 }
 function moveDlg(v) {

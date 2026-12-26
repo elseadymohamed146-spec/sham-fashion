@@ -1,5 +1,4 @@
 // الكتالوج من قاعدة البيانات + إعدادات المتجر الثابتة + أكواد SKU ثابتة لكل لون ومقاس
-const crypto = require("crypto");
 const db = require("./_pg");
 let cfgCache = { t: 0, S: null };
 
@@ -11,7 +10,13 @@ async function config(ctx) {
   cfgCache = { t: Date.now(), S: await staticFile(ctx, "config.js") };
   return cfgCache.S;
 }
-const h4 = (s) => (s ? crypto.createHash("md5").update(String(s)).digest("hex").slice(0, 4).toUpperCase() : "00");
+// FNV-1a 32-bit على UTF-8 — ثابت ومتاح على أي منصة (6 حروف hex)
+function h4(s) {
+  if (!s) return "00";
+  let h = 0x811c9dc5;
+  for (const b of new TextEncoder().encode(String(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0").slice(0, 6).toUpperCase();
+}
 const skuOf = (pid, color, size) => String(pid).toUpperCase() + "-" + h4(color) + "-" + h4(size);
 const rowToProduct = (r) => ({
   id: r.id, code: r.code || "", name: r.name, type: r.type, colors: r.colors || [], price: db.num(r.price), comparePrice: db.num(r.compare_price),

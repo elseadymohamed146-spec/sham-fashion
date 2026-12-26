@@ -11,7 +11,7 @@ const PERM = {
   inventory: "inventory:view", variant: "inventory:edit", stock: "inventory:edit", movements: "inventory:view", sync_variants: "inventory:edit",
   products: "catalog:view", product: "catalog:edit", products_bulk: "catalog:edit", product_dup: "catalog:edit", products_reorder: "catalog:edit", products_import: "owner",
   customers: "customers:view", customer: "customers:edit", customer_orders: "customers:view", customers_delete: "owner", reviews: "customers:view", review: "customers:edit",
-  coupons: "marketing:view", coupon: "marketing:edit", audit: "owner", usage: "owner", backup: "owner"
+  coupons: "marketing:view", coupon: "marketing:edit", audit: "owner", usage: "owner", backup: "owner", readiness: "owner", orders_mode: "owner", verify_migration: "owner"
 };
 const WRITE_OVERRIDE = { order: "orders:edit", review: "customers:edit", coupon: "marketing:edit" };
 
@@ -225,9 +225,18 @@ async function handler(ctx) {
   }
 
   // ---------------- inventory ----------------
-  if (a === "inventory") {
-    const rows = await db.q(`SELECT v.*, p.name, p.code, p.type, (p.images->>0) image FROM variants v LEFT JOIN products p ON p.id = v.product_id WHERE v.active ${q.product ? "AND v.product_id = $1" : ""} ORDER BY p.sort, v.product_id, v.color, v.size`, q.product ? [q.product] : []);
-    return ok({ variants: rows.map((v) => ({ sku: v.sku, productId: v.product_id, name: v.name, code: v.code, type: v.type, image: v.image, color: v.color, size: v.size, barcode: v.barcode, tracked: v.tracked, onHand: Number(v.on_hand), reserved: Number(v.reserved), available: Number(v.on_hand) - Number(v.reserved), min: Number(v.min_stock), price: n(v.price), externalRef: v.external_ref, updated: v.updated })) });
+  if (a === "inventory") { // مقسّم على صفحات من السيرفر: آلاف المقاسات مش بتتحمّل مرة واحدة
+    const w = ["v.active"], p = [];
+    const add = (sql, val) => { p.push(val); w.push(sql.split("?").join("$" + p.length)); };
+    if (q.product) add("v.product_id = ?", q.product);
+    if (q.q) add("(p.name ILIKE '%' || ? || '%' OR p.code = ? OR v.sku ILIKE '%' || ? || '%' OR v.color ILIKE '%' || ? || '%')", clean(q.q, 60));
+    const F = { tracked: "v.tracked", untracked: "NOT v.tracked", low: "v.tracked AND v.on_hand - v.reserved > 0 AND v.on_hand - v.reserved <= v.min_stock", out: "v.tracked AND v.on_hand - v.reserved <= 0", reserved: "v.reserved > 0" };
+    if (F[q.filter]) w.push(F[q.filter]);
+    const where = "WHERE " + w.join(" AND "), limit = Math.min(1000, parseInt(q.limit, 10) || 300), offset = parseInt(q.offset, 10) || 0;
+    const rows = await db.q(`SELECT v.*, p.name, p.code, p.type, (p.images->>0) image FROM variants v LEFT JOIN products p ON p.id = v.product_id ${where} ORDER BY p.sort, v.product_id, v.color, v.size LIMIT ${limit} OFFSET ${offset}`, p);
+    const total = (await db.one(`SELECT count(*)::int n FROM variants v LEFT JOIN products p ON p.id = v.product_id ${where}`, p)).n;
+    const sum = await db.one(`SELECT count(*)::int all_n, count(*) FILTER (WHERE tracked)::int tracked, coalesce(sum(greatest(on_hand - reserved, 0)) FILTER (WHERE tracked), 0)::int avail, coalesce(sum(reserved) FILTER (WHERE tracked), 0)::int reserved, count(*) FILTER (WHERE tracked AND on_hand - reserved <= 0)::int out FROM variants WHERE active`);
+    return ok({ total, summary: sum, variants: rows.map((v) => ({ sku: v.sku, productId: v.product_id, name: v.name, code: v.code, type: v.type, image: v.image, color: v.color, size: v.size, barcode: v.barcode, tracked: v.tracked, onHand: Number(v.on_hand), reserved: Number(v.reserved), available: Number(v.on_hand) - Number(v.reserved), min: Number(v.min_stock), price: n(v.price), externalRef: v.external_ref, updated: v.updated })) });
   }
   if (a === "variant") {
     const v = await db.one("SELECT * FROM variants WHERE sku = $1", [clean(b.sku, 60)]); if (!v) return err(404, "not_found");
@@ -368,6 +377,44 @@ async function handler(ctx) {
     return ok();
   }
   if (a === "coupon" && m === "DELETE") { await db.q("DELETE FROM coupons WHERE code = $1", [clean(q.code, 30).toUpperCase()]); await audit("coupon_delete", "coupon", q.code); return ok(); }
+
+  // ---------------- production readiness ----------------
+  if (a === "readiness" || a === "orders_mode") {
+    const S = await C.config(ctx);
+    const govs = (S.governorates || []).filter((g) => g.active !== false);
+    const noFee = govs.filter((g) => g.fee === "" || g.fee == null).map((g) => g.name);
+    const untracked = await db.q(`SELECT p.id, p.name, count(*)::int n FROM variants v JOIN products p ON p.id = v.product_id WHERE v.active AND NOT v.tracked AND NOT p.hidden AND NOT p.archived GROUP BY p.id, p.name ORDER BY p.name`);
+    const noPrice = await db.q("SELECT id, name FROM products WHERE price IS NULL AND NOT hidden AND NOT archived ORDER BY name");
+    const totalP = (await db.one("SELECT count(*)::int n FROM products WHERE NOT hidden AND NOT archived")).n;
+    const live = await db.one("SELECT value FROM meta WHERE key = 'orders_live'");
+    const checks = [
+      { key: "products", ok: totalP > 0, label: "المنتجات منقولة لقاعدة البيانات", detail: totalP + " منتج منشور" },
+      { key: "shipping", ok: govs.length > 0 && noFee.length === 0, label: "مصاريف الشحن متحطة لكل المحافظات المتاحة", detail: noFee.length ? noFee.length + " محافظة من غير سعر: " + noFee.slice(0, 8).join("، ") : "تمام" },
+      { key: "inventory", ok: totalP > 0 && untracked.length === 0, label: "جرد افتتاحي فعلي لكل الألوان والمقاسات المنشورة", detail: untracked.length ? untracked.length + " منتج فيه مقاسات من غير جرد (الكمية مش معلومة)" : "تمام" }
+    ];
+    const warnings = noPrice.length ? [noPrice.length + " منتج منشور من غير سعر (هيظهر \"السعر على الواتساب\")"] : [];
+    if (a === "readiness") return ok({ env: db.appEnv(), live: !!(live && live.value === true), checks, warnings, untracked: untracked.slice(0, 50), noFee });
+    const want = !!b.live;
+    if (want && checks.some((c) => !c.ok)) return err(400, "not_ready", { checks });
+    await db.q("INSERT INTO meta(key, value) VALUES ('orders_live', $1) ON CONFLICT (key) DO UPDATE SET value = excluded.value", [JSON.stringify(want)]);
+    await audit(want ? "orders_live_on" : "orders_live_off", "system", null, { live: !!(live && live.value) }, { live: want });
+    return ok({ live: want });
+  }
+  if (a === "verify_migration") { // مقارنة حقل بحقل بين products.js وقاعدة البيانات — مش العدد بس
+    const src = await C.staticFile(ctx, "products.js");
+    const rows = (await db.q("SELECT * FROM products")).map(C.rowToProduct);
+    const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+    const norm = (v) => JSON.stringify(v ?? null);
+    const diffs = [], missing = [];
+    for (const p of src) {
+      const r = byId[p.id]; if (!r) { missing.push(p.id); continue; }
+      const imgs = p.images && p.images.length ? p.images : [p.image, p.image2].filter(Boolean);
+      const pairs = [["code", p.code || "", r.code || ""], ["name", p.name, r.name], ["type", p.type, r.type], ["price", p.price ?? null, r.price], ["colors", p.colors || [], r.colors], ["note", p.note || "", r.note || ""], ["images", imgs, r.images], ["isNew", !!p.isNew, r.isNew], ["soldOut", !!p.soldOut, r.soldOut], ["hidden", !!p.hidden, r.hidden]];
+      for (const [f, x, y] of pairs) if (norm(x) !== norm(y)) diffs.push({ id: p.id, field: f, source: x, db: y });
+    }
+    const extra = rows.filter((r) => !src.some((p) => p.id === r.id)).map((r) => r.id);
+    return ok({ source: src.length, db: rows.length, missing, extra, diffs: diffs.slice(0, 300), diffCount: diffs.length });
+  }
 
   // ---------------- system ----------------
   if (a === "audit") {

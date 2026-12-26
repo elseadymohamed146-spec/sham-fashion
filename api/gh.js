@@ -3,7 +3,7 @@ const A = require("./_auth");
 const db = require("./_pg");
 const { vercel, err } = require("./_http");
 const REPO = "https://api.github.com/repos/elseadymohamed146-spec/sham-fashion";
-const BRANCH = () => (process.env.VERCEL_GIT_COMMIT_REF || "main").replace(/[^A-Za-z0-9._\/-]/g, "");
+const BRANCH = () => (process.env.VERCEL_GIT_COMMIT_REF || process.env.CF_PAGES_BRANCH || "main").replace(/[^A-Za-z0-9._\/-]/g, "");
 const allowed = (path) => path === "" || /^\/contents\/[^?#]*$/.test(path) || /^\/git\/(commits|trees|blobs)(\/[0-9a-f]{40})?$/.test(path) || path === "/git/ref/heads/" + BRANCH() || path === "/git/refs/heads/" + BRANCH();
 async function handler(ctx) {
   if (!A.configured()) return err(503, "not_configured");

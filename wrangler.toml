@@ -1,0 +1,5 @@
+# Cloudflare Pages — نفس الكود اللي على Vercel. المجلد المنشور بيتجهز بـ: node scripts/build-static.js
+name = "sham-fashion"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-06-01"
+compatibility_flags = ["nodejs_compat"]

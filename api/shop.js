@@ -48,6 +48,10 @@ async function handler(ctx) {
   }
 
   if (a === "order" && m === "POST") {
+    // الطلبات الإنتاجية مقفولة لحد ما المالك يفعّلها بعد إدخال مصاريف الشحن والجرد الافتتاحي (نسخ التجربة مفتوحة للاختبار)
+    if (db.appEnv() === "production") { const live = await db.one("SELECT value FROM meta WHERE key = 'orders_live'"); if (!live || live.value !== true) return err(503, "orders_disabled"); }
+    // إعادة إرسال نفس الطلب (نفس المفتاح) بترجع نفس الرقم قبل أي حد للمحاولات — عشان العميلة ماتتمنعش من إعادة آمنة
+    if (clean(b.idem, 60)) { const ex = await db.one("SELECT id, sub, discount, shipping, total FROM orders WHERE idem_key = $1", [clean(b.idem, 60)]); if (ex) return ok({ id: String(ex.id), sub: Number(ex.sub), discount: Number(ex.discount), shipping: db.num(ex.shipping), total: Number(ex.total), duplicate: true }); }
     if (!(await db.rate("order:" + ctx.ip, 8, 600))) return err(429, "too_many");
     const S = await C.config(ctx);
     const c = b.customer || {};
