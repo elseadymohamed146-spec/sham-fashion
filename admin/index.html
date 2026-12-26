@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة تحكم شام فاشون</title>
+<link rel="icon" href="/images/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+
+<!-- تسجيل الدخول -->
+<section id="login" class="login" hidden>
+  <div class="login-card">
+    <img src="/images/logo-navy.png" alt="شام فاشون" height="56">
+    <h1>لوحة التحكم</h1>
+    <p class="muted">ادخل مفتاح GitHub الخاص بيك. المفتاح بيتحفظ على الجهاز ده بس، ومش بيتبعت لأي حد غير GitHub.</p>
+    <label for="tokenInput">مفتاح GitHub (Fine-grained token)</label>
+    <input id="tokenInput" type="password" autocomplete="off" placeholder="github_pat_...">
+    <button class="btn btn-dark btn-block" id="loginBtn">دخول</button>
+    <p class="err" id="loginErr" hidden></p>
+    <details class="help">
+      <summary>إزاي أعمل المفتاح؟</summary>
+      <ol>
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+        <li>Token name: اكتب <b>sham-admin</b>، وExpiration: اختار المدة اللي تناسبك.</li>
+        <li>Repository access: اختار <b>Only select repositories</b> وبعدين <b>sham-fashion</b>.</li>
+        <li>Permissions ← Repository permissions ← <b>Contents</b>: اختار <b>Read and write</b>.</li>
+        <li>دوس <b>Generate token</b>، وانسخ المفتاح وحطه هنا.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- اللوحة -->
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <img src="/images/logo-navy.png" alt="شام فاشون" class="side-logo">
+    <nav id="tabs">
+      <button data-tab="products" class="on">الموديلات</button>
+      <button data-tab="home">الصفحة الرئيسية</button>
+      <button data-tab="store">بيانات المتجر</button>
+      <button data-tab="sizes">المقاسات والأسئلة</button>
+      <button data-tab="categories">الأقسام</button>
+      <button data-tab="advanced">متقدم</button>
+    </nav>
+    <div class="side-foot">
+      <a href="/" target="_blank" rel="noopener">فتح الموقع ↗</a>
+      <a id="repoLink" target="_blank" rel="noopener">الكود على GitHub ↗</a>
+      <button id="logoutBtn" class="link">تسجيل خروج</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="savebar" id="savebar" hidden>
+      <span id="saveMsg">فيه تغييرات لسه ماتحفظتش</span>
+      <div><button class="btn btn-light" id="discardBtn">إلغاء التغييرات</button><button class="btn btn-copper" id="saveBtn">حفظ ونشر على الموقع</button></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<!-- محرر الموديل -->
+<div class="modal-wrap" id="editor" hidden>
+  <div class="modal">
+    <div class="modal-head"><h2 id="edTitle">موديل</h2><button class="x" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="grid2">
+        <div class="field"><label>اسم الموديل *</label><input id="fName"></div>
+        <div class="field"><label>الكود</label><input id="fCode" placeholder="مثلاً 72"></div>
+        <div class="field"><label>القسم *</label><select id="fType"></select></div>
+        <div class="field"><label>السعر (ج.م)</label><input id="fPrice" type="number" min="0" inputmode="numeric" placeholder="فاضي = السعر على الواتساب"></div>
+      </div>
+      <div class="field"><label>الألوان</label><input id="fColors" placeholder="افصل بين الألوان بشرطة: أحمر - بيج - أسود"></div>
+      <div class="field"><label>وصف قصير</label><input id="fNote" placeholder="مثلاً: قطن بنقشة الخط العربي وصدر مطرز"></div>
+      <div class="checks">
+        <label><input type="checkbox" id="fNew"> علامة "جديد"</label>
+        <label><input type="checkbox" id="fSold"> نفدت الكمية</label>
+        <label><input type="checkbox" id="fHidden"> مخفي من الموقع</label>
+      </div>
+      <div class="checks">
+        <span class="muted">يظهر في الرئيسية:</span>
+        <label><input type="checkbox" id="fRack"> على الشماعة</label>
+        <label><input type="checkbox" id="fNewArr"> القطع الجديدة</label>
+        <label><input type="checkbox" id="fSeason"> اختيارات الموسم</label>
+      </div>
+      <div class="field">
+        <label>الصور <span class="muted">(أول صورة هي الأساسية — اسحب الصور أو دوس على الزرار)</span></label>
+        <div class="imgs" id="fImgs"></div>
+        <label class="drop" id="drop"><input type="file" id="fFiles" accept="image/*" multiple hidden>+ إضافة صور</label>
+      </div>
+      <p class="err" id="edErr" hidden></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="edDelete">حذف الموديل</button>
+      <div><button class="btn btn-light" data-close>إلغاء</button><button class="btn btn-dark" id="edOk">تمام</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
